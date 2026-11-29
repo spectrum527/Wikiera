@@ -1,0 +1,82 @@
+{
+  "id": "welcome",
+  "category": "guide",
+  "order": 10,
+  "title": "Welcome to Wikiera",
+  "summary": "Introduction to the Era Handbook: unified documentation for Machinera, Ecocera, Transera, Monetara, and Computera.",
+  "icon": "wikiera:era_handbook",
+  "tags": ["wikiera", "handbook", "welcome", "overview", "guide", "manual"],
+  "item_bindings": [
+    "wikiera:era_handbook"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Welcome to the Era Encyclopedia",
+      "blocks": [
+        {
+          "type": "image",
+          "texture": "wikiera:textures/gui/illustrations/wiki_welcome_banner.png",
+          "width": 240,
+          "height": 64,
+          "caption": "Wikiera v2.0.0 Industrial Blueprint Handbook System"
+        },
+        {
+          "type": "paragraph",
+          "text": "§bWikiera§r is the unified in-game technical encyclopedia for the Era mod ecosystem. Whenever an integrated Era mod is installed, its dedicated book tab appears automatically in the top bar with illustrated entries, interactive recipes, and reverse item lookup."
+        },
+        {
+          "type": "callout",
+          "style": "tip",
+          "title": "Instant Access Anywhere",
+          "text": "You automatically receive an §<item;wikiera:era_handbook> when first entering a world. Even without carrying the book, press §<key;key.wikiera.open_wiki> at any time to open the encyclopedia."
+        }
+      ]
+    },
+    {
+      "id": "handbook_craft",
+      "title": "Crafting the Era Handbook",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "If you misplace your starting handbook, craft a replacement shapelessly using one Book and one Iron Ingot."
+        },
+        {
+          "type": "recipe",
+          "item": "wikiera:era_handbook",
+          "title": "Era Handbook Crafting"
+        }
+      ]
+    },
+    {
+      "id": "ecosystem",
+      "title": "Era Ecosystem Books",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Top bar book tabs dynamically show installed Era mods and stay hidden for uninstalled ones:"
+        },
+        {
+          "type": "table",
+          "headers": ["Mod ID", "Book Name", "Core Focus"],
+          "rows": [
+            ["wikiera", "Wikiera", "Controls, search, bookmarks, and mod integration guide"],
+            ["mhera", "Machinera", "EU power grids, industrial machines, nuclear reactors, and crops"],
+            ["ecera", "Ecocera", "Advanced solar panels, wind/water rotors, 3x3x3 mega machines, and green gas"],
+            ["trera", "Transera", "Smart ports, autonomous ships, cargo drones, and remote dispatch"],
+            ["mnera", "Monetara", "Coin minting, industrial ATMs, guild accounts, and village trade hubs"],
+            ["cpera", "Computera", "Compute rack clusters, Python terminals, network logistics, and displays"]
+          ]
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Start with §<link;wikiera:controls_and_lookup#shortcuts;Controls & World Block Lookup>",
+            "Learn fast navigation in §<link;wikiera:search_and_bookmarks#search;Search & Logical Bookmarks>",
+            "Mod authors can check §<link;wikiera:addon_integration#quickstart;How to Integrate a New Mod>"
+          ]
+        }
+      ]
+    }
+  ]
+}

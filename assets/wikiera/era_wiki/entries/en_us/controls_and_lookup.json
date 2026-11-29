@@ -1,0 +1,68 @@
+{
+  "id": "controls_and_lookup",
+  "category": "guide",
+  "order": 20,
+  "title": "Controls & World Block Lookup",
+  "summary": "Master global keybinds, sneak-right-click block lookup, inventory hover lookup, and F3+T hot reload.",
+  "icon": "minecraft:spyglass",
+  "tags": ["controls", "keybind", "sneak", "lookup", "reload", "shortcuts"],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "shortcuts",
+      "title": "Quick Ways to Open Entries",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": ["Action", "How to Trigger", "Behavior"],
+          "rows": [
+            ["Use Handbook", "Right-click with Era Handbook", "Opens the wiki and restores your last reading position"],
+            ["Global Keybind", "Press §<key;key.wikiera.open_wiki>", "Opens or closes the wiki from anywhere in-game"],
+            ["Sneak Block Lookup", "Sneak + Right-click a world block with Handbook", "Jumps directly to the entry bound to that block"],
+            ["Inventory Hover", "Hover an item in a container and press §<key;key.wikiera.open_wiki>", "Opens that item's documentation and recipes"],
+            ["Interactive Slots", "Click any item icon inside a recipe or showcase", "Navigates directly to that ingredient or product entry"]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "info",
+          "title": "Unindexed Blocks",
+          "text": "If you sneak-right-click a block that has no wiki entry bound to it (such as vanilla dirt or an unsupported mod block), a subtle action-bar notice is shown without interrupting gameplay."
+        }
+      ]
+    },
+    {
+      "id": "diagram_reading",
+      "title": "Diagrams & Interactive Recipe Cards",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Entries combine crisp industrial blueprint illustrations with live recipe and machine processing cards. Use the top-right toggle on any recipe card to switch between Crafting Recipes and Uses, and cycle through multiple recipes with the page arrows."
+        },
+        {
+          "type": "image",
+          "texture": "wikiera:textures/gui/illustrations/eu_network_diagram.png",
+          "width": 240,
+          "height": 84,
+          "caption": "Example Schematic: Generator -> BatBox -> Transformer -> LV Machine"
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Inventory Key Protection",
+          "text": "While typing in the search bar, Wikiera intercepts the inventory key (such as E) so you can search freely without accidentally closing the screen."
+        }
+      ]
+    },
+    {
+      "id": "hot_reload",
+      "title": "Live Resource Pack Reload (F3+T)",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "All Wikiera entries are loaded through the client resource manager. If you edit custom resource packs or develop new mod entries while the game is running, press §eF3 + T§r or click the Reload button to refresh entries, search indices, and item bindings immediately."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "wikiera",
+  "required_mod": "wikiera",
+  "order": 0,
+  "icon": "wikiera:era_handbook",
+  "accent_color": "#38BDF8",
+  "title": {
+    "zh_cn": "百科纪元",
+    "en_us": "Wikiera"
+  },
+  "subtitle": {
+    "zh_cn": "纪元模组生态统一百科与使用手册",
+    "en_us": "Unified Encyclopedia & Guide for the Era Mod Ecosystem"
+  },
+  "landing_entry": "wikiera:welcome"
+}

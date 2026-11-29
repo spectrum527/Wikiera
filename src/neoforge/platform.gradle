@@ -1,0 +1,56 @@
+java.toolchain.languageVersion = JavaLanguageVersion.of(platformJava)
+base.archivesName = "wikiera-neoforge-$minecraftVersion"
+
+sourceSets.main.java.srcDir('../shared/src/main/java')
+sourceSets.main.java.srcDir('../../minecraft/shared/src/main/java')
+
+dependencies {
+    implementation project(':common')
+}
+
+neoForge {
+    enable {
+        version = neoForgeVersion
+        disableRecompilation = true
+    }
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        wikiera {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+}
+
+tasks.named('processResources') {
+    filteringCharset = 'UTF-8'
+    inputs.properties(
+            version: project.version,
+            neoForgeVersion: neoForgeVersion,
+            minecraftVersion: minecraftVersion,
+            loaderMetadata: loaderMetadata
+    )
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    includeEmptyDirs = false
+    doFirst { delete destinationDir }
+    from(rootProject.file('assets')) {
+        into 'assets'
+        exclude '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
+    }
+    from('../metadata') {
+        expand version: project.version,
+                neoForgeVersion: neoForgeVersion,
+                minecraftVersion: minecraftVersion,
+                loaderMetadata: loaderMetadata
+    }
+}
+
+tasks.named('jar') {
+    from project(':common').sourceSets.main.output
+}

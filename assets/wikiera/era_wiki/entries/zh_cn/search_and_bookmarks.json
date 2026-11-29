@@ -1,0 +1,60 @@
+{
+  "id": "search_and_bookmarks",
+  "category": "guide",
+  "order": 30,
+  "title": "搜索、书签与导航",
+  "summary": "使用实时全文搜索、双栈历史前进/后退以及跨语言不漂移的逻辑锚点书签。",
+  "icon": "minecraft:compass",
+  "tags": ["search", "bookmark", "history", "navigation", "搜索", "书签", "历史", "导航"],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "search",
+      "title": "实时全文检索",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "顶栏内置实时搜索框，支持同时检索所有已加载生态模组的词条标题、小节标题、正文内容、标签（tags）以及绑定的物品 ID。"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "支持中英文混合关键词检索，例如输入 §bEU§r、§b太阳能§r 或 §bdrone§r",
+            "搜索结果按匹配权重排序：标题精确命中 > 标签/物品 ID 命中 > 正文命中",
+            "点击右侧 §b×§r 按钮可一键清空检索并恢复目录树视图"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookmarks",
+      "title": "无上限逻辑锚点书签",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "点击顶栏的书签丝带图标即可收藏当前正在阅读的词条小节；再次点击可取消收藏。切换到左侧边栏的「书签」标签即可快速回访全部收藏项。"
+        },
+        {
+          "type": "callout",
+          "style": "tip",
+          "title": "切换中英文不漂移",
+          "text": "百科纪元将书签保存为稳定的逻辑锚点（如 §bnamespace:entry#section§r），并持久化存储在 §bconfig/wikiera/bookmarks.json§r。无论你如何缩放窗口或在中英文之间切换语言，书签都能 100% 精准定位到对应小节。"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "title": "双栈前进/后退与侧边栏折叠",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "§b后退 / 前进按钮§r：完整记录浏览轨迹与滚动位置，支持从配方跳转到原料后再一键返回原页",
+            "§b首页按钮§r：快速回到当前模组分区的欢迎着陆页",
+            "§b折叠侧边栏§r：需要宽屏阅读大型对比表格或代码示例时，可点击侧边栏折叠按钮扩展正文视野"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "addon_integration",
+  "category": "developer",
+  "order": 10,
+  "title": "How to Integrate a New Mod",
+  "summary": "Add zero-dependency JSON documentation via resource packs, or inject dynamic entries and machine recipes via Java SPI.",
+  "icon": "minecraft:comparator",
+  "tags": ["developer", "api", "json", "spi", "addon", "integration", "resourcepack"],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "quickstart",
+      "title": "Zero-Code JSON Auto-Discovery",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Any external mod or resource pack can integrate with Wikiera without adding a compile-time Java dependency. Simply place JSON files under §bassets/<modid>/era_wiki/§r and Wikiera discovers and renders them automatically, including on §eF3+T§r reloads."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "title": "Standard Directory Layout",
+          "lines": [
+            "assets/<modid>/era_wiki/",
+            "├── book.json                 # Required: book metadata",
+            "├── categories/",
+            "│   └── <category_id>.json    # Categories (supports parent nesting)",
+            "└── entries/",
+            "    ├── zh_cn/<entry_id>.json # Simplified Chinese entries",
+            "    └── en_us/<entry_id>.json # English fallback entries"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book_schema",
+      "title": "book.json Example & Anchors",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "json",
+          "title": "assets/myaddon/era_wiki/book.json",
+          "lines": [
+            "{",
+            "  \"id\": \"myaddon\",",
+            "  \"required_mod\": \"myaddon\",",
+            "  \"order\": 100,",
+            "  \"icon\": \"myaddon:core_block\",",
+            "  \"accent_color\": \"#38BDF8\",",
+            "  \"title\": { \"zh_cn\": \"我的扩展\", \"en_us\": \"My Addon\" },",
+            "  \"subtitle\": { \"zh_cn\": \"扩展指南\", \"en_us\": \"Addon Guide\" },",
+            "  \"landing_entry\": \"myaddon:intro\"",
+            "}"
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "info",
+          "title": "Language Fallback & Logical Anchors",
+          "text": "Cross-entry links use stable logical anchors (modid:entry#section) and reverse world-block lookup uses the §bitem_bindings§r array. Missing translations automatically fall back to §ben_us§r."
+        }
+      ]
+    },
+    {
+      "id": "blocks_and_spi",
+      "title": "Supported 11 Block Types & Java SPI",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": ["Block Type", "Purpose"],
+          "rows": [
+            ["heading / paragraph / bullets", "Headings, rich text with inline links and keybinds, and bullet lists"],
+            ["callout", "Semantic callout boxes (info / tip / warning / danger)"],
+            ["table / divider", "Auto-sized data tables and horizontal section dividers"],
+            ["item_showcase", "Clickable item and machine showcase grids"],
+            ["recipe / machine_recipe", "Live crafting/smelting recipe cards (Recipes/Uses) and custom machine cards"],
+            ["code / image", "Monospace code snippets and blueprint illustrations"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "For dynamic pages or custom machine recipe providers integrated into the Recipes/Uses view, implement §bcom.erawiki.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it via §bMETA-INF/services/§r using Java ServiceLoader."
+        }
+      ]
+    }
+  ]
+}

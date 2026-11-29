@@ -1,0 +1,63 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+def mcVersion = '1.19.2'
+def forgeVer = providers.gradleProperty('forge_1192').get()
+ext.minecraftVersion = mcVersion
+ext.forgeVersion = forgeVer
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+base.archivesName = "wikiera-forge-${mcVersion}"
+
+sourceSets {
+    main {
+        java.srcDir rootProject.file('src/minecraft/shared/src/main/java')
+    }
+}
+
+def disableRecomp = providers.gradleProperty('wikiera.legacyforge.disableRecompilation')
+        .map { it.toBoolean() }.getOrElse(false)
+
+legacyForge {
+    enable {
+        forgeVersion = "${mcVersion}-${forgeVer}"
+        disableRecompilation = disableRecomp
+    }
+    mods {
+        wikiera {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':common')
+}
+
+tasks.named('processResources') {
+    filteringCharset = 'UTF-8'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    includeEmptyDirs = false
+    doFirst { delete destinationDir }
+    from(rootProject.file('assets')) {
+        into 'assets'
+        exclude '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
+    }
+    inputs.properties(version: project.version, minecraftVersion: minecraftVersion, forgeVersion: forgeVersion)
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version, minecraftVersion: minecraftVersion, forgeVersion: forgeVersion
+    }
+}
+
+tasks.named('jar', Jar) {
+    from project(':common').sourceSets.main.output
+}

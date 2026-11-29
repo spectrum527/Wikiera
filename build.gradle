@@ -1,0 +1,48 @@
+plugins {
+    id 'base'
+    id 'net.neoforged.moddev' apply false
+    id 'net.neoforged.moddev.legacyforge' apply false
+}
+
+allprojects {
+    group = 'com.erawiki'
+    version = rootProject.property('mod_version')
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    plugins.withId('java') {
+        java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+        }
+        tasks.withType(AbstractArchiveTask).configureEach {
+            preserveFileTimestamps = false
+            reproducibleFileOrder = true
+        }
+    }
+}
+
+def commonJavaSources = fileTree('src/common/src') { include '**/*.java' }
+def checkCommonImports = tasks.register('checkCommonImports') {
+    group = 'verification'
+    description = 'Verifies that :common has no Minecraft or mod-loader imports.'
+    inputs.files(commonJavaSources)
+    doLast {
+        commonJavaSources.each { file ->
+            if (file.text =~ /(?m)^\s*import\s+(static\s+)?(?:net\.minecraft|net\.neoforged|net\.minecraftforge|net\.fabricmc)\./) {
+                throw new GradleException("Platform import forbidden in :common: $file")
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn checkCommonImports
+}
+
+tasks.named('build') {
+    dependsOn subprojects.collect { it.tasks.matching { it.name == 'build' } }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "guide",
+  "parent": "",
+  "order": 10,
+  "icon": "wikiera:era_handbook",
+  "title": {
+    "zh_cn": "使用指南",
+    "en_us": "User Guide"
+  }
+}

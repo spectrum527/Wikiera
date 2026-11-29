@@ -1,0 +1,22 @@
+${loaderMetadata}
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="wikiera"
+version="${version}"
+displayName="Wikiera"
+description="Wikiera (百科纪元) — an independent, data-driven in-game encyclopedia engine for the Era mod ecosystem with multi-mod discovery, live recipes, bookmarks, and full-text search."
+
+[[dependencies.wikiera]]
+modId="neoforge"
+type="required"
+versionRange="[${neoForgeVersion},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.wikiera]]
+modId="minecraft"
+type="required"
+versionRange="[${minecraftVersion}]"
+ordering="NONE"
+side="BOTH"

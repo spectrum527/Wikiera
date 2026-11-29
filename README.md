@@ -1,0 +1,61 @@
+# 百科纪元 / Wikiera (`wikiera`)
+
+面向 **纪元（Era）模组生态** 的统一游戏内交互式百科与指南引擎（版本 `2.0.0`），同时支持外部模组与资源包零 Java 依赖自动接入。
+
+## 核心特性
+
+- **统一跨模组百科架构**：通过 `assets/<modid>/era_wiki/` 资源包协议自动发现并合并所有已安装模组的百科分区（支持 `F3+T` 热重载），内置 `required_mod` 按需显示与 `zh_cn → en_us` 语言回退。
+- **丰富的 11 类结构化排版组件**：`heading`、`paragraph`、`bullets`、`callout`、`table`、`item_showcase`、`recipe`、`machine_recipe`、`code`、`image`、`divider`。
+- **行内富文本与交互链接**：支持 `§<link;ns:entry#section;文本>` 精准锚点跳转、`§<key;key.bind>` 动态按键徽章、`§<item;ns:id>` 行内物品引用及原版 `§` 样式代码。
+- **稳定逻辑锚点与无上限书签**：所有超链接、双栈浏览历史（后退 / 前进 + 滚动位置记忆）、书签与物品反向索引均绑定逻辑锚点 `namespace:entry#section`，切换中英文 100% 不漂移。
+- **便捷游戏内入口**：
+  - 物品：《纪元百科全书》（`wikiera:era_handbook`），首次进入世界自动发放，也可用 书 + 铁锭 无序合成。
+  - 快捷键：默认 `H`（`key.wikiera.open_wiki`）。
+  - 潜行右键世界方块：自动查询全局 `item_bindings` 反向索引并直达对应词条。
+- **可选 Java SPI 扩展**：通过 `ServiceLoader` 发现 `EraWikiProvider`（动态页面/条目注入）与 `EraRecipeProvider`（动态机器配方与用途查询）。
+
+## 支持的平台与版本
+
+四端在同一套 Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
+
+| 目标平台 | 加载器版本 | Java 版本 | Gradle 子模块 |
+|---|---|---|---|
+| Minecraft 1.19.2 | Forge `43.5.0` | Java 17 | `:forge:1.19.2` |
+| Minecraft 1.21.1 | NeoForge `21.1.265` | Java 21 | `:neoforge:1.21.1` |
+| Minecraft 26.1.2 | NeoForge `26.1.2.128` | Java 25 | `:neoforge:26.1.2` |
+| Minecraft 26.2 | NeoForge `26.2.0.95` | Java 25 | `:neoforge:26.2` |
+
+## 工程结构
+
+```text
+WikiEra/
+├── src/common/             # 纯 Java 17 核心引擎（零 Minecraft/加载器依赖，CI 自动校验）
+│   └── src/main/java/com/erawiki/core/
+│       ├── api/            # EraWikiProvider, EraRecipeProvider (Java SPI)
+│       ├── loader/         # WikiRepository, WikiJsonLoader, WikiSearchIndex, CategoryNode
+│       ├── model/          # WikiAnchor, WikiBook, WikiCategory, WikiEntry, WikiSection, WikiBlock (11 种)
+│       ├── nav/            # NavigationHistory (双栈), BookmarkStore (无限书签 JSON 持久化)
+│       └── text/           # RichTextParser, RichTextSegment, TextStyle
+├── src/minecraft/shared/   # Java 17 四端共用 Minecraft 与 UI 渲染逻辑
+├── src/forge/1.19.2/       # Forge 1.19.2 薄适配层
+├── src/neoforge/           # NeoForge 1.21.1 / 26.1.2 / 26.2 适配层
+└── docs/
+    └── ADDON_INTEGRATION.md # 外部模组接入指南（JSON 协议 + Java SPI）
+```
+
+## 构建与测试
+
+```bash
+# 运行纯 Java 核心引擎单元测试与无平台依赖检查
+./gradlew :common:check
+
+# 仅运行单元测试
+./gradlew :common:test
+
+# 全量构建
+./gradlew build
+```
+
+## 外部模组接入
+
+请参阅 [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md)，了解如何在 5 分钟内通过纯 JSON 资源包或 Java SPI 将你的模组文档接入百科纪元。

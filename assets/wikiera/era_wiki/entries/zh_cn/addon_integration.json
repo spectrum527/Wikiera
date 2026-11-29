@@ -1,0 +1,87 @@
+{
+  "id": "addon_integration",
+  "category": "developer",
+  "order": 10,
+  "title": "如何为新生态模组接入百科",
+  "summary": "零 Java 依赖通过资源包 JSON 自动接入 WikiEra，或通过 Java SPI 注入动态词条与机器配方。",
+  "icon": "minecraft:comparator",
+  "tags": ["developer", "api", "json", "spi", "addon", "integration", "开发", "接入", "资源包"],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "quickstart",
+      "title": "零代码 JSON 自动发现机制",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "任意外部模组或资源包无需添加编译期 Java 依赖，只需在自身资源目录 §bassets/<modid>/era_wiki/§r 下按约定放置 JSON 文件，百科纪元即可在加载与 §eF3+T§r 热重载时自动发现并渲染。"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "title": "标准目录结构",
+          "lines": [
+            "assets/<modid>/era_wiki/",
+            "├── book.json                 # 必选：模组分区元数据",
+            "├── categories/",
+            "│   └── <category_id>.json    # 分类定义（支持 parent 多级树）",
+            "└── entries/",
+            "    ├── zh_cn/<entry_id>.json # 简体中文词条",
+            "    └── en_us/<entry_id>.json # 英文词条（缺失当前语言自动回退）"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book_schema",
+      "title": "book.json 与词条示例",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "json",
+          "title": "assets/myaddon/era_wiki/book.json",
+          "lines": [
+            "{",
+            "  \"id\": \"myaddon\",",
+            "  \"required_mod\": \"myaddon\",",
+            "  \"order\": 100,",
+            "  \"icon\": \"myaddon:core_block\",",
+            "  \"accent_color\": \"#38BDF8\",",
+            "  \"title\": { \"zh_cn\": \"我的扩展\", \"en_us\": \"My Addon\" },",
+            "  \"subtitle\": { \"zh_cn\": \"扩展指南\", \"en_us\": \"Addon Guide\" },",
+            "  \"landing_entry\": \"myaddon:intro\"",
+            "}"
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "info",
+          "title": "多语言回退与逻辑锚点",
+          "text": "词条内的跨页链接使用稳定的逻辑锚点（modid:entry#section），物品反向绑定使用 §bitem_bindings§r 数组。若当前客户端语言缺少翻译文件，引擎会自动回退至 §ben_us§r。"
+        }
+      ]
+    },
+    {
+      "id": "blocks_and_spi",
+      "title": "支持的 11 种 Block 与 Java SPI",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": ["Block 类型", "用途简述"],
+          "rows": [
+            ["heading / paragraph / bullets", "多级标题、支持内联链接与按键的富文本段落、无序列表"],
+            ["callout", "四种语义提示框（info / tip / warning / danger）"],
+            ["table / divider", "自适应列宽数据表格与水平分割线"],
+            ["item_showcase", "可点击跳转的物品/机器展示网格"],
+            ["recipe / machine_recipe", "原版合成/烧炼配方卡（查合成/用途）与自定义机器加工卡"],
+            ["code / image", "等宽代码块与高清蓝图插图"]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "若模组需要动态生成词条或将自定义机器配方注入“查合成 / 查用途”视图，可实现 §bcom.erawiki.core.api.EraWikiProvider§r 或 §bEraRecipeProvider§r，并通过 §bMETA-INF/services/§r 声明 Java ServiceLoader 注册，依然保持零强耦合。"
+        }
+      ]
+    }
+  ]
+}
