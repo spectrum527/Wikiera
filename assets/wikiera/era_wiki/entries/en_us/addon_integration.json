@@ -79,7 +79,7 @@
         },
         {
           "type": "paragraph",
-          "text": "For dynamic pages or custom machine recipe providers integrated into the Recipes/Uses view, implement §bcom.erawiki.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it via §bMETA-INF/services/§r using Java ServiceLoader."
+          "text": "For dynamic pages or custom machine recipe providers integrated into the Recipes/Uses view, implement §bcom.wikiera.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it via §bMETA-INF/services/§r using Java ServiceLoader."
         }
       ]
     }

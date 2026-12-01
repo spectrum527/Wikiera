@@ -41,7 +41,7 @@ tasks.named('processResources') {
     doFirst { delete destinationDir }
     from(rootProject.file('assets')) {
         into 'assets'
-        exclude '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
+        exclude 'brand/**', '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
     }
     from('../metadata') {
         expand version: project.version,
@@ -53,4 +53,7 @@ tasks.named('processResources') {
 
 tasks.named('jar') {
     from project(':common').sourceSets.main.output
+    from(rootProject.rootDir) {
+        include 'LICENSE', 'COPYING', 'LICENSE-ASSETS', 'NOTICE.md'
+    }
 }

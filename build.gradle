@@ -5,7 +5,7 @@ plugins {
 }
 
 allprojects {
-    group = 'com.erawiki'
+    group = 'com.wikiera'
     version = rootProject.property('mod_version')
     repositories {
         mavenCentral()
