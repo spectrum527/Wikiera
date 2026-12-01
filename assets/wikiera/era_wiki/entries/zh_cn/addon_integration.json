@@ -3,7 +3,7 @@
   "category": "developer",
   "order": 10,
   "title": "如何为新生态模组接入百科",
-  "summary": "零 Java 依赖通过资源包 JSON 自动接入 WikiEra，或通过 Java SPI 注入动态词条与机器配方。",
+  "summary": "零 Java 依赖通过资源包 JSON 自动接入 Wikiera，或通过 Java SPI 注入动态词条与机器配方。",
   "icon": "minecraft:comparator",
   "tags": ["developer", "api", "json", "spi", "addon", "integration", "开发", "接入", "资源包"],
   "item_bindings": [],
@@ -79,7 +79,7 @@
         },
         {
           "type": "paragraph",
-          "text": "若模组需要动态生成词条或将自定义机器配方注入“查合成 / 查用途”视图，可实现 §bcom.erawiki.core.api.EraWikiProvider§r 或 §bEraRecipeProvider§r，并通过 §bMETA-INF/services/§r 声明 Java ServiceLoader 注册，依然保持零强耦合。"
+          "text": "若模组需要动态生成词条或将自定义机器配方注入“查合成 / 查用途”视图，可实现 §bcom.wikiera.core.api.EraWikiProvider§r 或 §bEraRecipeProvider§r，并通过 §bMETA-INF/services/§r 声明 Java ServiceLoader 注册，依然保持零强耦合。"
         }
       ]
     }

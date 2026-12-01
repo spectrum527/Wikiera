@@ -3,7 +3,7 @@
   "category": "guide",
   "order": 10,
   "title": "Welcome to Wikiera",
-  "summary": "Introduction to the Era Handbook: unified documentation for Machinera, Ecocera, Transera, Monetara, and Computera.",
+  "summary": "Introduction to the Era Handbook: unified documentation for Machinera, Ecolera, Transitera, Monetera, and Computera.",
   "icon": "wikiera:era_handbook",
   "tags": ["wikiera", "handbook", "welcome", "overview", "guide", "manual"],
   "item_bindings": [
@@ -62,9 +62,9 @@
           "rows": [
             ["wikiera", "Wikiera", "Controls, search, bookmarks, and mod integration guide"],
             ["mhera", "Machinera", "EU power grids, industrial machines, nuclear reactors, and crops"],
-            ["ecera", "Ecocera", "Advanced solar panels, wind/water rotors, 3x3x3 mega machines, and green gas"],
-            ["trera", "Transera", "Smart ports, autonomous ships, cargo drones, and remote dispatch"],
-            ["mnera", "Monetara", "Coin minting, industrial ATMs, guild accounts, and village trade hubs"],
+            ["ecera", "Ecolera", "Advanced solar panels, wind/water rotors, 3x3x3 mega machines, and green gas"],
+            ["trera", "Transitera", "Smart ports, autonomous ships, cargo drones, and remote dispatch"],
+            ["mnera", "Monetera", "Coin minting, industrial ATMs, guild accounts, and village trade hubs"],
             ["cpera", "Computera", "Compute rack clusters, Python terminals, network logistics, and displays"]
           ]
         },

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Procedural pixel-art texture generator for WikiEra (wikiera).
+Procedural pixel-art texture generator for Wikiera (wikiera).
 100% original industrial blueprint & technical manual style (CC BY-SA 4.0).
-Strictly follows erawiki_contract.md Section 4 UV specifications.
+Strictly follows the Wikiera GUI texture atlas UV specification.
 """
 
 from pathlib import Path
@@ -1043,7 +1043,7 @@ def build_era_handbook() -> Image.Image:
 def build_welcome_banner() -> Image.Image:
     """
     §4.5 textures/gui/illustrations/wiki_welcome_banner.png (240x64):
-    Original industrial blueprint welcome banner for WikiEra.
+    Original industrial blueprint welcome banner for Wikiera.
     """
     w, h = 240, 64
     img = Image.new("RGBA", (w, h), BP_BG)

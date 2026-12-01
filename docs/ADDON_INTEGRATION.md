@@ -117,19 +117,19 @@ assets/<modid>/era_wiki/
 
 ---
 
-## 方式二：Java SPI 可选扩展（`com.erawiki.core.api`）
+## 方式二：Java SPI 可选扩展（`com.wikiera.core.api`）
 
 若你的模组需要在运行时动态注册页面或提供程序化机器配方，可将 `wikiera` 的 `:common` 作为 `compileOnly` 依赖，并实现以下 SPI 接口：
 
 ### 1. 动态注册百科内容：`EraWikiProvider`
 
-实现 `com.erawiki.core.api.EraWikiProvider`：
+实现 `com.wikiera.core.api.EraWikiProvider`：
 
 ```java
 package com.example.myaddon.wiki;
 
-import com.erawiki.core.api.EraWikiProvider;
-import com.erawiki.core.model.*;
+import com.wikiera.core.api.EraWikiProvider;
+import com.wikiera.core.model.*;
 import java.util.List;
 
 public final class MyAddonWikiProvider implements EraWikiProvider {
@@ -170,7 +170,7 @@ public final class MyAddonWikiProvider implements EraWikiProvider {
 }
 ```
 
-在 `src/main/resources/META-INF/services/com.erawiki.core.api.EraWikiProvider` 中注册实现类全名：
+在 `src/main/resources/META-INF/services/com.wikiera.core.api.EraWikiProvider` 中注册实现类全名：
 
 ```text
 com.example.myaddon.wiki.MyAddonWikiProvider
@@ -178,15 +178,15 @@ com.example.myaddon.wiki.MyAddonWikiProvider
 
 ### 2. 动态提供机器配方：`EraRecipeProvider`
 
-实现 `com.erawiki.core.api.EraRecipeProvider`：
+实现 `com.wikiera.core.api.EraRecipeProvider`：
 
 ```java
 package com.example.myaddon.wiki;
 
-import com.erawiki.core.api.EraRecipeProvider;
-import com.erawiki.core.model.WikiBlock;
-import com.erawiki.core.model.WikiItemStack;
-import com.erawiki.core.model.WikiMachineRecipe;
+import com.wikiera.core.api.EraRecipeProvider;
+import com.wikiera.core.model.WikiBlock;
+import com.wikiera.core.model.WikiItemStack;
+import com.wikiera.core.model.WikiMachineRecipe;
 import java.util.List;
 
 public final class MyAddonRecipeProvider implements EraRecipeProvider {
@@ -220,7 +220,7 @@ public final class MyAddonRecipeProvider implements EraRecipeProvider {
 }
 ```
 
-并在 `src/main/resources/META-INF/services/com.erawiki.core.api.EraRecipeProvider` 中注册：
+并在 `src/main/resources/META-INF/services/com.wikiera.core.api.EraRecipeProvider` 中注册：
 
 ```text
 com.example.myaddon.wiki.MyAddonRecipeProvider

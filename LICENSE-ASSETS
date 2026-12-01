@@ -1,15 +1,15 @@
-Machinera (机电纪元) — game asset license
+Wikiera (百科纪元) — Game Asset License
 
-The project author licenses the redrawn game artwork under Creative Commons
-Attribution-ShareAlike 4.0 International. Project-original models, sound and
-other resources marked CC BY-SA 4.0 in assets/SOURCES.md use the same license.
-Credit the creator listed for the asset and indicate any modifications.
+All project-original procedural and hand-drawn game artwork in this repository
+(including GUI frames, widgets, slots, item icons, and blueprint illustrations
+under assets/wikiera/textures/) is licensed by the project author under the
+Creative Commons Attribution-ShareAlike 4.0 International Public License
+(CC BY-SA 4.0).
 
-The project icon and cover in assets/brand/ have separate identification-only
-terms in docs/branding.md. For game screenshots and their visible elements,
-consult the attribution in assets/SOURCES.md. Project source code is under
-LGPL-3.0-only (LICENSE and COPYING). See NOTICE.md for the upstream authorization
-status and the distinction between the project and the original rights holders.
+When sharing or adapting these assets, credit the Wikiera project author and
+indicate any modifications. Project source code is licensed separately under
+LGPL-3.0-only (see LICENSE and COPYING). See NOTICE.md for copyright, license
+summary, and third-party dependency notices.
 
 ----------------------------------------------------------------------
 

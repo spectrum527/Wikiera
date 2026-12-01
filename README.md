@@ -1,4 +1,8 @@
-# 百科纪元 / Wikiera (`wikiera`)
+<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> 百科纪元 / Wikiera (<code>wikiera</code>)</h1>
+
+<p><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
+
+![百科纪元 (Wikiera) 项目封面](assets/brand/cover.jpg)
 
 面向 **纪元（Era）模组生态** 的统一游戏内交互式百科与指南引擎（版本 `2.0.0`），同时支持外部模组与资源包零 Java 依赖自动接入。
 
@@ -28,9 +32,9 @@
 ## 工程结构
 
 ```text
-WikiEra/
+Wikiera/
 ├── src/common/             # 纯 Java 17 核心引擎（零 Minecraft/加载器依赖，CI 自动校验）
-│   └── src/main/java/com/erawiki/core/
+│   └── src/main/java/com/wikiera/core/
 │       ├── api/            # EraWikiProvider, EraRecipeProvider (Java SPI)
 │       ├── loader/         # WikiRepository, WikiJsonLoader, WikiSearchIndex, CategoryNode
 │       ├── model/          # WikiAnchor, WikiBook, WikiCategory, WikiEntry, WikiSection, WikiBlock (11 种)
@@ -52,10 +56,16 @@ WikiEra/
 # 仅运行单元测试
 ./gradlew :common:test
 
-# 全量构建
-./gradlew build
+# 四端全量构建与 Forge 1.19.2 重混淆打包
+./gradlew build :forge:1.19.2:reobfJar
 ```
 
 ## 外部模组接入
 
-请参阅 [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md)，了解如何在 5 分钟内通过纯 JSON 资源包或 Java SPI 将你的模组文档接入百科纪元。
+请参阅 [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md)，了解如何在 5 分钟内通过纯 JSON 资源包或 Java SPI（`com.wikiera.core.api.EraWikiProvider` / `EraRecipeProvider`）将你的模组文档接入百科纪元。
+
+## 许可证
+
+- 源代码采用 [LGPL-3.0-only](LICENSE)（配套 GPL-3.0 文本见 [COPYING](COPYING)）。
+- 本项目原创程序化/手绘游戏美术采用 [CC BY-SA 4.0](LICENSE-ASSETS)。
+- 详细版权与第三方依赖说明见 [NOTICE.md](NOTICE.md)。
