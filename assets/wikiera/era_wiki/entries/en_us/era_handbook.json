@@ -1,0 +1,78 @@
+{
+  "id": "era_handbook",
+  "category": "items",
+  "order": 10,
+  "title": "Era Handbook",
+  "summary": "Physical handbook item granted on first login and craftable from a book and iron ingot, supporting right-click reading and sneak block lookup.",
+  "icon": "wikiera:era_handbook",
+  "tags": [
+    "wikiera",
+    "era_handbook",
+    "handbook",
+    "book",
+    "manual"
+  ],
+  "item_bindings": [
+    "wikiera:era_handbook"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;wikiera:era_handbook> is Wikiera's handheld encyclopedia item. Every player receives one copy automatically on first login to a world (tracked via the persistent player tag wikiera_handbook_given and dropped at the player's feet if the inventory is full). Extra copies craft shapelessly from 1 Book and 1 Iron Ingot."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Registry ID",
+              "wikiera:era_handbook"
+            ],
+            [
+              "Max stack size",
+              "1"
+            ],
+            [
+              "Initial grant",
+              "1 copy given once per player on first world login"
+            ],
+            [
+              "Crafting ingredients",
+              "1 × Book (minecraft:book) + 1 × Iron Ingot (minecraft:iron_ingot)"
+            ],
+            [
+              "Global keybind",
+              "§<key;key.wikiera.open_wiki> (default H)"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "wikiera:era_handbook",
+          "title": "Era Handbook recipe"
+        }
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "Handheld controls and world block lookup",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Holding the Era Handbook and right-clicking without sneaking opens the encyclopedia at your previous reading position.",
+            "Sneak-right-clicking a placed machine, generator, cable, or pipe resolves that block's ID against loaded item_bindings tables and opens its dedicated entry, or displays a brief action-bar notice if no entry exists.",
+            "Pressing §<key;key.wikiera.open_wiki> opens the handbook even when the item is stored away, and pressing it while hovering a slot in any container screen jumps straight to that item's entry."
+          ]
+        }
+      ]
+    }
+  ]
+}

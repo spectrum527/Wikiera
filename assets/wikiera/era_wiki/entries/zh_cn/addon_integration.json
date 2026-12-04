@@ -2,39 +2,50 @@
   "id": "addon_integration",
   "category": "developer",
   "order": 10,
-  "title": "如何为新生态模组接入百科",
-  "summary": "无需 Java 依赖即可通过资源包 JSON 接入 Wikiera，或通过 Java SPI 注入动态词条与机器配方。",
+  "title": "模组与资源包接入规范",
+  "summary": "通过 assets/<modid>/era_wiki/ 目录在不引入编译依赖的情况下接入 JSON 词条，或通过 Java SPI 注入动态词条与机器配方。",
   "icon": "minecraft:comparator",
-  "tags": ["developer", "api", "json", "spi", "addon", "integration", "开发", "接入", "资源包"],
+  "tags": [
+    "wikiera",
+    "developer",
+    "api",
+    "json",
+    "spi",
+    "addon",
+    "开发",
+    "接入",
+    "资源包",
+    "扩展"
+  ],
   "item_bindings": [],
   "sections": [
     {
-      "id": "quickstart",
-      "title": "JSON 自动发现机制",
+      "id": "overview",
+      "title": "JSON 目录自动发现协议",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "外部模组或资源包无需添加编译期 Java 依赖，在 §bassets/<modid>/era_wiki/§r 下按约定放置 JSON 文件，百科纪元即可在启动和 §eF3+T§r 热重载时自动加载。"
+          "text": "附属模组与整合包资源包无需在编译期引入百科纪元 JAR 依赖。只需在资源目录 assets/<modid>/era_wiki/ 下按固定结构放置 JSON 文件，客户端启动及执行 F3+T 重载时便会自动扫描并挂载该分区。"
         },
         {
           "type": "code",
           "language": "text",
-          "title": "标准目录结构",
+          "title": "标准资源目录结构",
           "lines": [
             "assets/<modid>/era_wiki/",
-            "├── book.json                 # 必选：模组分区元数据",
+            "├── book.json                 # 必选：模组分区元数据与着陆词条",
             "├── categories/",
-            "│   └── <category_id>.json    # 分类定义（支持 parent 多级树）",
+            "│   └── <category_id>.json    # 分类节点（通过 parent 支持多级目录树）",
             "└── entries/",
-            "    ├── zh_cn/<entry_id>.json # 简体中文词条",
-            "    └── en_us/<entry_id>.json # 英文词条（缺失当前语言自动回退）"
+            "    ├── zh_cn/<entry_id>.json # 简体中文词条（首节 id 固定为 overview）",
+            "    └── en_us/<entry_id>.json # 英文词条（缺失当前语言时自动回退至 en_us）"
           ]
         }
       ]
     },
     {
       "id": "book_schema",
-      "title": "book.json 与词条示例",
+      "title": "book.json 示例与锚点约定",
       "blocks": [
         {
           "type": "code",
@@ -47,8 +58,8 @@
             "  \"order\": 100,",
             "  \"icon\": \"myaddon:core_block\",",
             "  \"accent_color\": \"#38BDF8\",",
-            "  \"title\": { \"zh_cn\": \"我的扩展\", \"en_us\": \"My Addon\" },",
-            "  \"subtitle\": { \"zh_cn\": \"扩展指南\", \"en_us\": \"Addon Guide\" },",
+            "  \"title\": { \"zh_cn\": \"示例扩展\", \"en_us\": \"My Addon\" },",
+            "  \"subtitle\": { \"zh_cn\": \"扩展参考手册\", \"en_us\": \"Addon reference manual\" },",
             "  \"landing_entry\": \"myaddon:intro\"",
             "}"
           ]
@@ -56,30 +67,51 @@
         {
           "type": "callout",
           "style": "info",
-          "title": "多语言回退与逻辑锚点",
-          "text": "跨页链接使用逻辑锚点（modid:entry#section），物品反向绑定使用 §bitem_bindings§r 数组。客户端缺少当前语言词条时，自动回退至 §ben_us§r。"
+          "title": "逻辑锚点与物品反向绑定",
+          "text": "每篇词条的首个小节建议统一命名为 overview，跨词条与跨模组链接使用 §<link;namespace:entry#overview;显示文本> 语法。词条中的 item_bindings 数组用于注册物品与方块 ID，供潜行查方块和背包悬停快捷键检索；客户端缺少当前语言文件时会自动回退读取 en_us 同名文件。"
         }
       ]
     },
     {
       "id": "blocks_and_spi",
-      "title": "支持的 11 种 Block 与 Java SPI",
+      "title": "11 种内容块与 Java SPI 接口",
       "blocks": [
         {
           "type": "table",
-          "headers": ["Block 类型", "用途简述"],
+          "headers": [
+            "内容块类型",
+            "功能说明"
+          ],
           "rows": [
-            ["heading / paragraph / bullets", "多级标题与无序列表，以及支持内联链接和按键的富文本段落"],
-            ["callout", "四种语义提示框（info / tip / warning / danger）"],
-            ["table / divider", "自适应列宽表格与水平分割线"],
-            ["item_showcase", "可点击跳转的物品与机器展示网格"],
-            ["recipe / machine_recipe", "原版合成与烧炼卡（查合成/用途）及自定义机器加工卡"],
-            ["code / image", "等宽代码块与示意图"]
+            [
+              "heading / paragraph / bullets",
+              "多级小标题、支持内联物品与按键标记的富文本段落及项目列表"
+            ],
+            [
+              "callout",
+              "四种语义提示框（info / tip / warning / danger）"
+            ],
+            [
+              "table / divider",
+              "自适应列宽参数表与水平分割线"
+            ],
+            [
+              "item_showcase",
+              "可点击跳转的物品图标网格"
+            ],
+            [
+              "recipe / machine_recipe",
+              "原版工作台与熔炉配方卡（支持查合成与查用途）及自定义机器加工卡"
+            ],
+            [
+              "code / image",
+              "等宽字体代码块与纹理示意图"
+            ]
           ]
         },
         {
           "type": "paragraph",
-          "text": "需要动态生成词条或向“查合成 / 查用途”注入自定义机器配方时，可实现 §bcom.wikiera.core.api.EraWikiProvider§r 或 §bEraRecipeProvider§r，并通过 §bMETA-INF/services/§r 注册 Java ServiceLoader。"
+          "text": "需要在运行时动态生成词条，或向原版配方卡的「查合成 / 查用途」视图批量接入自定义机器配方时，可实现 com.wikiera.core.api.EraWikiProvider 或 EraRecipeProvider 接口，并在 META-INF/services/ 下登记标准 Java ServiceLoader 服务文件。"
         }
       ]
     }
