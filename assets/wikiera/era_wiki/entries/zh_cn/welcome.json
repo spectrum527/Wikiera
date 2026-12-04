@@ -3,7 +3,7 @@
   "category": "guide",
   "order": 10,
   "title": "百科纪元总览",
-  "summary": "欢迎使用《纪元百科全书》：一站式查阅机电、环保、物流、经贸与计算纪元全生态指南。",
+  "summary": "《纪元百科全书》汇总机电纪元、环保纪元，以及物流、经贸和计算纪元的游戏内指南。",
   "icon": "wikiera:era_handbook",
   "tags": ["wikiera", "handbook", "welcome", "overview", "百科", "手册", "总览", "入门"],
   "item_bindings": [
@@ -19,17 +19,17 @@
           "texture": "wikiera:textures/gui/illustrations/wiki_welcome_banner.png",
           "width": 240,
           "height": 64,
-          "caption": "百科纪元（Wikiera v2.0.0）工业蓝图手册系统"
+          "caption": "百科纪元（Wikiera v2.0.0）手册界面"
         },
         {
           "type": "paragraph",
-          "text": "§b百科纪元（Wikiera）§r 是面向整个“纪元（Era）”模组生态打造的游戏内技术百科系统。安装任意已接入生态模组后，顶部标签栏会自动汇聚对应模组的完整图文词条、合成与机器配方、以及物品反向索引。"
+          "text": "§b百科纪元（Wikiera）§r 服务于纪元（Era）模组生态。安装已接入的模组后，顶栏会自动显示对应分区，收录图文词条、合成与机器配方及物品反向索引。"
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "随时一键查阅",
-          "text": "首次进入世界会自动获赠一本 §<item;wikiera:era_handbook>；即使手册不在背包中，也可以随时按下 §<key;key.wikiera.open_wiki> 直接打开百科。"
+          "title": "随时查阅",
+          "text": "首次进入世界会自动获得一本 §<item;wikiera:era_handbook>；手册不在背包中时，也可随时按 §<key;key.wikiera.open_wiki> 打开百科。"
         }
       ]
     },
@@ -39,7 +39,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "若不慎遗失初始手册，只需在工作台中用一本原版书与一块铁锭即可无序合成新的 §<item;wikiera:era_handbook>。"
+          "text": "遗失初始手册后，可在工作台用 1 本原版书与 1 块铁锭无序合成新的 §<item;wikiera:era_handbook>。"
         },
         {
           "type": "recipe",
@@ -54,25 +54,25 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "顶栏分区会按当前已安装的模组自动显现，未安装的模组分区会自动隐藏，保持界面清爽："
+          "text": "顶栏仅显示当前已安装的模组分区，未安装的模组自动隐藏。"
         },
         {
           "type": "table",
           "headers": ["模组 ID", "分区名称", "核心主题"],
           "rows": [
             ["wikiera", "百科纪元", "操作指南、搜索书签与开发者接入规范"],
-            ["mhera", "机电纪元", "EU 电网、基础与高级机器、核反应堆与农业育种"],
-            ["ecera", "环保纪元", "高级太阳能、风力水力转子、3×3×3 巨型机器与绿色燃气"],
+            ["mhera", "机电纪元", "EU 电网与工业机器，核反应堆及农业育种"],
+            ["ecera", "环保纪元", "高级太阳能与风水转子，3×3×3 巨型机器及清洁燃气"],
             ["trera", "物流纪元", "智能港口航运、无人机货运基站与远程调度网络"],
-            ["mnera", "经贸纪元", "铸币体系、工业 ATM、商会账户与村庄合作枢纽"],
-            ["cpera", "计算纪元", "算力机柜集群、Python 脚本终端、网络物流与拼接大屏"]
+            ["mnera", "经贸纪元", "铸币体系与工业 ATM，商会账户及村庄合作枢纽"],
+            ["cpera", "计算纪元", "算力机柜集群与 Python 脚本终端，网络物流及拼接大屏"]
           ]
         },
         {
           "type": "bullets",
           "items": [
-            "新手推荐先阅读 §<link;wikiera:controls_and_lookup#shortcuts;快捷键与潜行查方块>",
-            "高效定位词条请查看 §<link;wikiera:search_and_bookmarks#search;全文搜索与逻辑书签>",
+            "新手可先阅读 §<link;wikiera:controls_and_lookup#shortcuts;快捷键与潜行查方块>",
+            "查找与收藏词条请看 §<link;wikiera:search_and_bookmarks#search;搜索、书签与导航>",
             "模组作者请参阅 §<link;wikiera:addon_integration#quickstart;如何为新生态模组接入百科>"
           ]
         }

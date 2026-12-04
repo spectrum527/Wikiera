@@ -3,7 +3,7 @@
   "category": "guide",
   "order": 10,
   "title": "Welcome to Wikiera",
-  "summary": "Introduction to the Era Handbook: unified documentation for Machinera, Ecolera, Transitera, Monetera, and Computera.",
+  "summary": "Overview of the Era Handbook for Machinera, Ecolera, Transitera, Monetera, and Computera.",
   "icon": "wikiera:era_handbook",
   "tags": ["wikiera", "handbook", "welcome", "overview", "guide", "manual"],
   "item_bindings": [
@@ -12,24 +12,24 @@
   "sections": [
     {
       "id": "overview",
-      "title": "Welcome to the Era Encyclopedia",
+      "title": "How Wikiera works",
       "blocks": [
         {
           "type": "image",
           "texture": "wikiera:textures/gui/illustrations/wiki_welcome_banner.png",
           "width": 240,
           "height": 64,
-          "caption": "Wikiera v2.0.0 Industrial Blueprint Handbook System"
+          "caption": "Wikiera v2.0.0 handbook interface"
         },
         {
           "type": "paragraph",
-          "text": "§bWikiera§r is the unified in-game technical encyclopedia for the Era mod ecosystem. Whenever an integrated Era mod is installed, its dedicated book tab appears automatically in the top bar with illustrated entries, interactive recipes, and reverse item lookup."
+          "text": "§bWikiera§r is the in-game encyclopedia for the Era mod ecosystem. Each installed Era mod adds a book tab to the top bar with illustrated entries, interactive recipes, and reverse item lookup."
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "Instant Access Anywhere",
-          "text": "You automatically receive an §<item;wikiera:era_handbook> when first entering a world. Even without carrying the book, press §<key;key.wikiera.open_wiki> at any time to open the encyclopedia."
+          "title": "Opening the handbook",
+          "text": "You receive an §<item;wikiera:era_handbook> when first entering a world. Press §<key;key.wikiera.open_wiki> at any time to open the wiki even without carrying the book."
         }
       ]
     },
@@ -39,41 +39,41 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "If you misplace your starting handbook, craft a replacement shapelessly using one Book and one Iron Ingot."
+          "text": "If you lose your starting handbook, craft a replacement shapelessly from 1 Book and 1 Iron Ingot."
         },
         {
           "type": "recipe",
           "item": "wikiera:era_handbook",
-          "title": "Era Handbook Crafting"
+          "title": "Era Handbook recipe"
         }
       ]
     },
     {
       "id": "ecosystem",
-      "title": "Era Ecosystem Books",
+      "title": "Era ecosystem books",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Top bar book tabs dynamically show installed Era mods and stay hidden for uninstalled ones:"
+          "text": "The top bar shows tabs for installed Era mods and hides uninstalled ones."
         },
         {
           "type": "table",
-          "headers": ["Mod ID", "Book Name", "Core Focus"],
+          "headers": ["Mod ID", "Book", "Topics"],
           "rows": [
-            ["wikiera", "Wikiera", "Controls, search, bookmarks, and mod integration guide"],
-            ["mhera", "Machinera", "EU power grids, industrial machines, nuclear reactors, and crops"],
-            ["ecera", "Ecolera", "Advanced solar panels, wind/water rotors, 3x3x3 mega machines, and green gas"],
-            ["trera", "Transitera", "Smart ports, autonomous ships, cargo drones, and remote dispatch"],
-            ["mnera", "Monetera", "Coin minting, industrial ATMs, guild accounts, and village trade hubs"],
-            ["cpera", "Computera", "Compute rack clusters, Python terminals, network logistics, and displays"]
+            ["wikiera", "Wikiera", "Controls, search, bookmarks, and mod integration"],
+            ["mhera", "Machinera", "EU power grids, machines, nuclear reactors, and crops"],
+            ["ecera", "Ecolera", "Advanced solar panels, wind and water rotors, 3x3x3 mega machines, and clean gas"],
+            ["trera", "Transitera", "Smart ports, autonomous cargo boats, drones, and remote dispatch"],
+            ["mnera", "Monetera", "Coin minting, ATMs, guild accounts, and village trade hubs"],
+            ["cpera", "Computera", "Compute racks, Python terminals, network logistics, and displays"]
           ]
         },
         {
           "type": "bullets",
           "items": [
-            "Start with §<link;wikiera:controls_and_lookup#shortcuts;Controls & World Block Lookup>",
-            "Learn fast navigation in §<link;wikiera:search_and_bookmarks#search;Search & Logical Bookmarks>",
-            "Mod authors can check §<link;wikiera:addon_integration#quickstart;How to Integrate a New Mod>"
+            "Read §<link;wikiera:controls_and_lookup#shortcuts;Controls and block lookup> for keybinds and world block inspection.",
+            "Check §<link;wikiera:search_and_bookmarks#search;Search, bookmarks, and navigation> for full-text search and saved anchors.",
+            "See §<link;wikiera:addon_integration#quickstart;Integrating a mod> for the JSON and Java SPI formats."
           ]
         }
       ]
