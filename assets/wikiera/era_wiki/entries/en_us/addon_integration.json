@@ -2,24 +2,24 @@
   "id": "addon_integration",
   "category": "developer",
   "order": 10,
-  "title": "How to Integrate a New Mod",
-  "summary": "Add zero-dependency JSON documentation via resource packs, or inject dynamic entries and machine recipes via Java SPI.",
+  "title": "Integrating a mod",
+  "summary": "Add JSON documentation through resource packs with no Java dependency, or register dynamic entries and machine recipes through Java SPI.",
   "icon": "minecraft:comparator",
   "tags": ["developer", "api", "json", "spi", "addon", "integration", "resourcepack"],
   "item_bindings": [],
   "sections": [
     {
       "id": "quickstart",
-      "title": "Zero-Code JSON Auto-Discovery",
+      "title": "JSON auto-discovery",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Any external mod or resource pack can integrate with Wikiera without adding a compile-time Java dependency. Simply place JSON files under §bassets/<modid>/era_wiki/§r and Wikiera discovers and renders them automatically, including on §eF3+T§r reloads."
+          "text": "External mods and resource packs can add Wikiera documentation without a compile-time Java dependency. Place JSON files under §bassets/<modid>/era_wiki/§r and Wikiera loads them at startup and on §eF3+T§r reloads."
         },
         {
           "type": "code",
           "language": "text",
-          "title": "Standard Directory Layout",
+          "title": "Standard directory layout",
           "lines": [
             "assets/<modid>/era_wiki/",
             "├── book.json                 # Required: book metadata",
@@ -34,7 +34,7 @@
     },
     {
       "id": "book_schema",
-      "title": "book.json Example & Anchors",
+      "title": "book.json example and anchors",
       "blocks": [
         {
           "type": "code",
@@ -56,30 +56,30 @@
         {
           "type": "callout",
           "style": "info",
-          "title": "Language Fallback & Logical Anchors",
-          "text": "Cross-entry links use stable logical anchors (modid:entry#section) and reverse world-block lookup uses the §bitem_bindings§r array. Missing translations automatically fall back to §ben_us§r."
+          "title": "Language fallback and anchors",
+          "text": "Cross-entry links use logical anchors (modid:entry#section), and world block lookup reads the §bitem_bindings§r array. Missing translations fall back to §ben_us§r."
         }
       ]
     },
     {
       "id": "blocks_and_spi",
-      "title": "Supported 11 Block Types & Java SPI",
+      "title": "Block types and Java SPI",
       "blocks": [
         {
           "type": "table",
-          "headers": ["Block Type", "Purpose"],
+          "headers": ["Block type", "Purpose"],
           "rows": [
             ["heading / paragraph / bullets", "Headings, rich text with inline links and keybinds, and bullet lists"],
-            ["callout", "Semantic callout boxes (info / tip / warning / danger)"],
-            ["table / divider", "Auto-sized data tables and horizontal section dividers"],
-            ["item_showcase", "Clickable item and machine showcase grids"],
-            ["recipe / machine_recipe", "Live crafting/smelting recipe cards (Recipes/Uses) and custom machine cards"],
-            ["code / image", "Monospace code snippets and blueprint illustrations"]
+            ["callout", "Callout boxes (info, tip, warning, danger)"],
+            ["table / divider", "Auto-sized tables and horizontal dividers"],
+            ["item_showcase", "Clickable item and machine grids"],
+            ["recipe / machine_recipe", "Crafting and smelting cards (Recipes/Uses) and custom machine cards"],
+            ["code / image", "Monospace code blocks and diagram images"]
           ]
         },
         {
           "type": "paragraph",
-          "text": "For dynamic pages or custom machine recipe providers integrated into the Recipes/Uses view, implement §bcom.wikiera.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it via §bMETA-INF/services/§r using Java ServiceLoader."
+          "text": "To generate pages at runtime or add custom machine recipes to the Recipes/Uses view, implement §bcom.wikiera.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it under §bMETA-INF/services/§r for Java ServiceLoader."
         }
       ]
     }
