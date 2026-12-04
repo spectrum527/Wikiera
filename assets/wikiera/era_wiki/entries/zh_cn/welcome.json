@@ -3,77 +3,102 @@
   "category": "guide",
   "order": 10,
   "title": "百科纪元总览",
-  "summary": "《纪元百科全书》汇总机电纪元、环保纪元，以及物流、经贸和计算纪元的游戏内指南。",
+  "summary": "纪元模组生态的统一游戏内百科，按已安装情况自动加载全部 7 个纪元生态模组的词条分区。",
   "icon": "wikiera:era_handbook",
-  "tags": ["wikiera", "handbook", "welcome", "overview", "百科", "手册", "总览", "入门"],
-  "item_bindings": [
-    "wikiera:era_handbook"
+  "tags": [
+    "wikiera",
+    "welcome",
+    "overview",
+    "ecosystem",
+    "百科纪元",
+    "总览",
+    "纪元生态"
   ],
+  "item_bindings": [],
   "sections": [
     {
       "id": "overview",
-      "title": "欢迎来到百科纪元",
+      "title": "百科纪元工作方式",
       "blocks": [
         {
           "type": "image",
           "texture": "wikiera:textures/gui/illustrations/wiki_welcome_banner.png",
           "width": 240,
           "height": 64,
-          "caption": "百科纪元（Wikiera v2.0.0）手册界面"
+          "caption": "百科纪元阅读界面示意"
         },
         {
           "type": "paragraph",
-          "text": "§b百科纪元（Wikiera）§r 服务于纪元（Era）模组生态。安装已接入的模组后，顶栏会自动显示对应分区，收录图文词条、合成与机器配方及物品反向索引。"
+          "text": "百科纪元（Wikiera）为纪元（Era）科技模组生态提供统一的游戏内百科与配方查询界面。客户端加载模组或资源包中的百科数据后，会在顶栏生成对应的模组分区，集中展示物品词条与参数表，并提供工作台熔炉合成卡、机器加工卡及物品反向索引。"
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "随时查阅",
-          "text": "首次进入世界会自动获得一本 §<item;wikiera:era_handbook>；手册不在背包中时，也可随时按 §<key;key.wikiera.open_wiki> 打开百科。"
-        }
-      ]
-    },
-    {
-      "id": "handbook_craft",
-      "title": "获取《纪元百科全书》",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "遗失初始手册后，可在工作台用 1 本原版书与 1 块铁锭无序合成新的 §<item;wikiera:era_handbook>。"
-        },
-        {
-          "type": "recipe",
-          "item": "wikiera:era_handbook",
-          "title": "纪元百科全书合成"
+          "title": "打开方式与手册物品",
+          "text": "玩家首次进入存档会自动获赠一本 §<item;wikiera:era_handbook>（详见 §<link;wikiera:era_handbook#overview;纪元百科全书> 词条）；未携带手册物品时，也可随时按 §<key;key.wikiera.open_wiki> 打开界面。"
         }
       ]
     },
     {
       "id": "ecosystem",
-      "title": "纪元模组生态分区",
+      "title": "纪元模组生态 7 大分区",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "顶栏仅显示当前已安装的模组分区，未安装的模组自动隐藏。"
+          "text": "顶栏仅显示当前环境中已加载的模组分区，未安装的模组会自动隐藏，不会在目录或搜索结果中显示无效条目。"
         },
         {
           "type": "table",
-          "headers": ["模组 ID", "分区名称", "核心主题"],
+          "headers": [
+            "模组 ID",
+            "正式名称",
+            "收录内容范围"
+          ],
           "rows": [
-            ["wikiera", "百科纪元", "操作指南、搜索书签与开发者接入规范"],
-            ["mhera", "机电纪元", "EU 电网与工业机器，核反应堆及农业育种"],
-            ["ecera", "环保纪元", "高级太阳能与风水转子，3×3×3 巨型机器及清洁燃气"],
-            ["trera", "物流纪元", "智能港口航运、无人机货运基站与远程调度网络"],
-            ["mnera", "经贸纪元", "铸币体系与工业 ATM，商会账户及村庄合作枢纽"],
-            ["cpera", "计算纪元", "算力机柜集群与 Python 脚本终端，网络物流及拼接大屏"]
+            [
+              "wikiera",
+              "百科纪元（Wikiera）",
+              "界面快捷键与潜行查方块，全文检索、书签及模组接入协议"
+            ],
+            [
+              "mhera",
+              "机电纪元（Machinera）",
+              "EU 电网与矿石加工机器，UU 物质、核反应堆及农业育种"
+            ],
+            [
+              "ecera",
+              "环保纪元（Ecolera）",
+              "多级太阳能板与风光水动能设备，分子重组仪、巨型机器及燃气化工"
+            ],
+            [
+              "trera",
+              "物流纪元（Transitera）",
+              "智能港口与电动货船，货运基站、运输无人机及远程操作终端"
+            ],
+            [
+              "mnera",
+              "经贸纪元（Monetera）",
+              "UC 通用货币铸造与工业 ATM，动态物价指数及村落合作枢纽"
+            ],
+            [
+              "cpera",
+              "计算纪元（Computera）",
+              "计算机机柜集群与 Python 脚本终端，网络物流管道及拼接显示屏"
+            ],
+            [
+              "avera",
+              "冒险纪元（Advera）",
+              "无机与有机魔力流体转化发电，压模铸造与高压处决，以及武器淬火和首领重战印记"
+            ]
           ]
         },
         {
           "type": "bullets",
           "items": [
-            "新手可先阅读 §<link;wikiera:controls_and_lookup#shortcuts;快捷键与潜行查方块>",
-            "查找与收藏词条请看 §<link;wikiera:search_and_bookmarks#search;搜索、书签与导航>",
-            "模组作者请参阅 §<link;wikiera:addon_integration#quickstart;如何为新生态模组接入百科>"
+            "查阅实体手册的合成配方与交互细节，请看 §<link;wikiera:era_handbook#overview;纪元百科全书>。",
+            "了解全局热键、悬停查物品与潜行查方块，请看 §<link;wikiera:controls_and_lookup#overview;快捷键与方块查询>。",
+            "了解中英文检索排序与逻辑锚点书签，请看 §<link;wikiera:search_and_bookmarks#overview;搜索、书签与浏览历史>。",
+            "为附属模组或整合包编写自定义词条，请看 §<link;wikiera:addon_integration#overview;模组与资源包接入规范>。"
           ]
         }
       ]

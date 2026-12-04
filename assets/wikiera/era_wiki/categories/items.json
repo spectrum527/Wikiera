@@ -1,0 +1,10 @@
+{
+  "id": "items",
+  "parent": "",
+  "order": 20,
+  "icon": "wikiera:era_handbook",
+  "title": {
+    "zh_cn": "手册物品",
+    "en_us": "Handbook item"
+  }
+}

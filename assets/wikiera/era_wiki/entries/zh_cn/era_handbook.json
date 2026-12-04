@@ -1,0 +1,80 @@
+{
+  "id": "era_handbook",
+  "category": "items",
+  "order": 10,
+  "title": "纪元百科全书",
+  "summary": "百科纪元的实体向导书物品，首次进入世界自动发放，支持右键打开百科与潜行右键查询世界方块。",
+  "icon": "wikiera:era_handbook",
+  "tags": [
+    "wikiera",
+    "era_handbook",
+    "handbook",
+    "book",
+    "纪元百科全书",
+    "手册",
+    "百科全书"
+  ],
+  "item_bindings": [
+    "wikiera:era_handbook"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品定位与属性参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;wikiera:era_handbook> 是百科纪元注册的便携百科全书物品。每名玩家首次进入存档时会由服务端自动发放 1 本（通过玩家持久化标记 wikiera_handbook_given 记录，背包已满时掉落在脚下）；遗失后可在工作台用 1 本原版书与 1 块铁锭无序合成。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值规格"
+          ],
+          "rows": [
+            [
+              "物品 ID",
+              "wikiera:era_handbook"
+            ],
+            [
+              "最大堆叠数",
+              "1"
+            ],
+            [
+              "初始获取",
+              "每名角色首次登录世界自动获赠 1 本"
+            ],
+            [
+              "合成材料",
+              "1 × 书（minecraft:book）+ 1 × 铁锭（minecraft:iron_ingot）"
+            ],
+            [
+              "等效全局热键",
+              "§<key;key.wikiera.open_wiki>（默认 H 键）"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "wikiera:era_handbook",
+          "title": "纪元百科全书合成配方"
+        }
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "手持交互与方块反向查词条",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "手持《纪元百科全书》在非潜行状态下右键，可直接打开百科界面并停留在上次阅读的词条与滚动位置。",
+            "手持手册对准世界中的机器或发电机，以及线缆或管道执行潜行右键，客户端会读取目标方块的物品 ID 并在已加载分区的 item_bindings 中检索，直接打开该设备的专属词条；目标方块未绑定词条时仅在状态栏提示。",
+            "即使未将手册带在身上，在世界中按 §<key;key.wikiera.open_wiki> 同样可打开百科，在容器界面将鼠标悬停于物品槽位上按该键则直达对应物品词条。"
+          ]
+        }
+      ]
+    }
+  ]
+}

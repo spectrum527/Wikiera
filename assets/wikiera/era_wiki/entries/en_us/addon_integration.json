@@ -2,19 +2,27 @@
   "id": "addon_integration",
   "category": "developer",
   "order": 10,
-  "title": "Integrating a mod",
-  "summary": "Add JSON documentation through resource packs with no Java dependency, or register dynamic entries and machine recipes through Java SPI.",
+  "title": "Mod integration",
+  "summary": "Add JSON wiki books under assets/<modid>/era_wiki/ with zero Java dependencies, or register dynamic entries and recipes via Java SPI.",
   "icon": "minecraft:comparator",
-  "tags": ["developer", "api", "json", "spi", "addon", "integration", "resourcepack"],
+  "tags": [
+    "wikiera",
+    "developer",
+    "api",
+    "json",
+    "spi",
+    "addon",
+    "integration"
+  ],
   "item_bindings": [],
   "sections": [
     {
-      "id": "quickstart",
-      "title": "JSON auto-discovery",
+      "id": "overview",
+      "title": "JSON auto-discovery layout",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "External mods and resource packs can add Wikiera documentation without a compile-time Java dependency. Place JSON files under §bassets/<modid>/era_wiki/§r and Wikiera loads them at startup and on §eF3+T§r reloads."
+          "text": "External mods and modpack resource packs can publish Wikiera documentation without adding a compile-time Java dependency. Place JSON files under assets/<modid>/era_wiki/ and the client loads them automatically at startup and on F3+T reloads."
         },
         {
           "type": "code",
@@ -22,11 +30,11 @@
           "title": "Standard directory layout",
           "lines": [
             "assets/<modid>/era_wiki/",
-            "├── book.json                 # Required: book metadata",
+            "├── book.json                 # Required: book metadata and landing_entry",
             "├── categories/",
-            "│   └── <category_id>.json    # Categories (supports parent nesting)",
+            "│   └── <category_id>.json    # Category nodes (supports parent nesting)",
             "└── entries/",
-            "    ├── zh_cn/<entry_id>.json # Simplified Chinese entries",
+            "    ├── zh_cn/<entry_id>.json # Simplified Chinese entries (first section: overview)",
             "    └── en_us/<entry_id>.json # English fallback entries"
           ]
         }
@@ -34,7 +42,7 @@
     },
     {
       "id": "book_schema",
-      "title": "book.json example and anchors",
+      "title": "book.json example and anchor rules",
       "blocks": [
         {
           "type": "code",
@@ -47,8 +55,8 @@
             "  \"order\": 100,",
             "  \"icon\": \"myaddon:core_block\",",
             "  \"accent_color\": \"#38BDF8\",",
-            "  \"title\": { \"zh_cn\": \"我的扩展\", \"en_us\": \"My Addon\" },",
-            "  \"subtitle\": { \"zh_cn\": \"扩展指南\", \"en_us\": \"Addon Guide\" },",
+            "  \"title\": { \"zh_cn\": \"示例扩展\", \"en_us\": \"My Addon\" },",
+            "  \"subtitle\": { \"zh_cn\": \"扩展参考手册\", \"en_us\": \"Addon reference manual\" },",
             "  \"landing_entry\": \"myaddon:intro\"",
             "}"
           ]
@@ -56,30 +64,51 @@
         {
           "type": "callout",
           "style": "info",
-          "title": "Language fallback and anchors",
-          "text": "Cross-entry links use logical anchors (modid:entry#section), and world block lookup reads the §bitem_bindings§r array. Missing translations fall back to §ben_us§r."
+          "title": "Logical anchors and item bindings",
+          "text": "Give each entry's first section the ID overview so cross-entry and cross-mod links can target namespace:entry#overview. Add item and block IDs to an entry's item_bindings array to enable sneak block lookup and inventory hover lookup. Missing locale files fall back automatically to en_us."
         }
       ]
     },
     {
       "id": "blocks_and_spi",
-      "title": "Block types and Java SPI",
+      "title": "Supported block types and Java SPI",
       "blocks": [
         {
           "type": "table",
-          "headers": ["Block type", "Purpose"],
+          "headers": [
+            "Block type",
+            "Purpose"
+          ],
           "rows": [
-            ["heading / paragraph / bullets", "Headings, rich text with inline links and keybinds, and bullet lists"],
-            ["callout", "Callout boxes (info, tip, warning, danger)"],
-            ["table / divider", "Auto-sized tables and horizontal dividers"],
-            ["item_showcase", "Clickable item and machine grids"],
-            ["recipe / machine_recipe", "Crafting and smelting cards (Recipes/Uses) and custom machine cards"],
-            ["code / image", "Monospace code blocks and diagram images"]
+            [
+              "heading / paragraph / bullets",
+              "Subheadings, rich text paragraphs with inline item and keybind tags, and bullet lists"
+            ],
+            [
+              "callout",
+              "Semantic notice boxes (info, tip, warning, danger)"
+            ],
+            [
+              "table / divider",
+              "Auto-sized specification tables and horizontal dividers"
+            ],
+            [
+              "item_showcase",
+              "Clickable grids of item icons"
+            ],
+            [
+              "recipe / machine_recipe",
+              "Live crafting and smelting cards (Recipes and Uses) plus custom machine cards"
+            ],
+            [
+              "code / image",
+              "Monospace code blocks and GUI texture diagrams"
+            ]
           ]
         },
         {
           "type": "paragraph",
-          "text": "To generate pages at runtime or add custom machine recipes to the Recipes/Uses view, implement §bcom.wikiera.core.api.EraWikiProvider§r or §bEraRecipeProvider§r and register it under §bMETA-INF/services/§r for Java ServiceLoader."
+          "text": "Mods that generate pages at runtime or expose custom machine recipes inside the Recipes and Uses toggle can implement com.wikiera.core.api.EraWikiProvider or EraRecipeProvider and register the implementation under META-INF/services/ for Java ServiceLoader."
         }
       ]
     }

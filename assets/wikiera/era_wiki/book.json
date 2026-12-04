@@ -9,8 +9,8 @@
     "en_us": "Wikiera"
   },
   "subtitle": {
-    "zh_cn": "纪元模组生态百科与使用手册",
-    "en_us": "Encyclopedia and guide for the Era mod ecosystem"
+    "zh_cn": "纪元模组生态交互百科与接入参考",
+    "en_us": "In-game encyclopedia and integration reference for the Era mod ecosystem"
   },
   "landing_entry": "wikiera:welcome"
 }

@@ -1,10 +1,10 @@
 {
   "id": "developer",
   "parent": "",
-  "order": 20,
+  "order": 30,
   "icon": "minecraft:comparator",
   "title": {
     "zh_cn": "模组接入与扩展",
-    "en_us": "Mod Integration"
+    "en_us": "Mod integration"
   }
 }

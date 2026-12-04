@@ -2,56 +2,66 @@
   "id": "search_and_bookmarks",
   "category": "guide",
   "order": 30,
-  "title": "搜索、书签与导航",
-  "summary": "实时全文搜索、历史前进后退与跨语言不漂移的逻辑锚点书签。",
+  "title": "搜索、书签与浏览历史",
+  "summary": "跨模组中英文全文检索、逻辑锚点书签持久化，以及前进与后退浏览记录。",
   "icon": "minecraft:compass",
-  "tags": ["search", "bookmark", "history", "navigation", "搜索", "书签", "历史", "导航"],
+  "tags": [
+    "wikiera",
+    "search",
+    "bookmark",
+    "history",
+    "anchor",
+    "搜索",
+    "书签",
+    "历史",
+    "锚点"
+  ],
   "item_bindings": [],
   "sections": [
     {
-      "id": "search",
-      "title": "实时全文检索",
+      "id": "overview",
+      "title": "跨分区全文检索",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "顶栏搜索框可同时检索已加载模组的词条与小节标题、正文，以及标签（tags）和绑定的物品 ID。"
+          "text": "顶部搜索栏会同时扫描全部已加载模组分区的词条标题与小节标题，检索摘要与正文段落，并匹配标签（tags）和绑定物品 ID（item_bindings）。"
         },
         {
           "type": "bullets",
           "items": [
-            "支持中英文混合关键词检索，如输入 §bEU§r、§b太阳能§r 或 §bdrone§r",
-            "结果按匹配权重排序：标题精确命中 > 标签/物品 ID 命中 > 正文命中",
-            "点击右侧 §b×§r 按钮清空检索并恢复目录树"
+            "支持中文词汇、英文名称或注册表 ID 检索，例如输入 EU 或太阳能，也可输入 drone 或 cpera:cabinet。",
+            "搜索结果按相关性排序：词条标题精确或前缀命中优先，其次为标签与物品 ID 命中，再次为小节标题与正文内容命中，并在正文命中时直接定位到对应小节。",
+            "点击搜索框右侧的清除按钮可清空关键词并切回左侧分类目录树。"
           ]
         }
       ]
     },
     {
       "id": "bookmarks",
-      "title": "无上限逻辑锚点书签",
+      "title": "逻辑锚点书签",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "点击顶栏丝带图标即可收藏当前阅读的小节，再次点击取消收藏。切换到左侧边栏「书签」标签可查看并跳转已收藏项。"
+          "text": "阅读任意词条时，点击顶栏丝带按钮可将当前小节加入书签，再次点击即可移除。切换左侧边栏至「书签」页签可查看全部收藏条目并直接跳转。"
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "切换中英文不漂移",
-          "text": "书签以逻辑锚点（如 §bnamespace:entry#section§r）保存在 §bconfig/wikiera/bookmarks.json§r。缩放窗口或切换中英文后，书签仍精准定位到同一小节。"
+          "title": "跨语言与窗口缩放稳定定位",
+          "text": "书签按逻辑锚点格式（namespace:entry#section）保存在客户端配置文件 config/wikiera/bookmarks.json 中。调整游戏窗口尺寸或切换中英文语言后，书签依然指向同一逻辑小节。"
         }
       ]
     },
     {
       "id": "history",
-      "title": "前进后退与侧边栏折叠",
+      "title": "前进与后退浏览记录及侧边栏折叠",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "§b后退 / 前进按钮§r：记录浏览轨迹与滚动位置，从配方跳转原料后可返回原处",
-            "§b首页按钮§r：回到当前模组分区的着陆页",
-            "§b折叠侧边栏§r：收起左侧目录树，方便阅读宽表格与代码示例"
+            "顶栏的后退与前进按钮会记录每次跨词条跳转前的锚点与滚动高度，连续点击多层配方原料后仍可按原路返回。",
+            "点击首页按钮可回到当前选中模组分区的着陆词条（landing_entry）。",
+            "点击侧边栏折叠按钮可收起左侧目录树，为多列表格与长代码块留出更宽的阅读区域。"
           ]
         }
       ]

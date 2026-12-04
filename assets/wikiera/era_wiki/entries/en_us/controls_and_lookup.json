@@ -3,31 +3,66 @@
   "category": "guide",
   "order": 20,
   "title": "Controls and block lookup",
-  "summary": "Global keybinds, sneak-right-click block lookup, inventory hover lookup, and F3+T reload.",
+  "summary": "Global keybinds, container hover lookup, sneak-right-click block inspection, recipe toggles, and F3+T reloads.",
   "icon": "minecraft:spyglass",
-  "tags": ["controls", "keybind", "sneak", "lookup", "reload", "shortcuts"],
+  "tags": [
+    "wikiera",
+    "controls",
+    "keybind",
+    "sneak",
+    "lookup",
+    "reload"
+  ],
   "item_bindings": [],
   "sections": [
     {
-      "id": "shortcuts",
-      "title": "Ways to open entries",
+      "id": "overview",
+      "title": "Opening and reverse-lookup actions",
       "blocks": [
         {
+          "type": "paragraph",
+          "text": "Wikiera provides direct shortcuts for opening entries from the world, from container screens, and from interactive item slots inside an article."
+        },
+        {
           "type": "table",
-          "headers": ["Action", "Input", "Result"],
+          "headers": [
+            "Action",
+            "Input",
+            "Result"
+          ],
           "rows": [
-            ["Use handbook", "Right-click with Era Handbook", "Opens the wiki at your last reading position"],
-            ["Global keybind", "Press §<key;key.wikiera.open_wiki>", "Opens or closes the wiki anywhere"],
-            ["Sneak block lookup", "Sneak + right-click a block with Handbook", "Jumps to the entry bound to that block"],
-            ["Inventory hover", "Hover an item and press §<key;key.wikiera.open_wiki>", "Opens that item's entry and recipes"],
-            ["Recipe slot click", "Click any item icon in a recipe or grid", "Jumps to that ingredient or product entry"]
+            [
+              "Use handbook",
+              "Right-click in air with Era Handbook",
+              "Opens the wiki at your last reading position"
+            ],
+            [
+              "Global keybind",
+              "Press §<key;key.wikiera.open_wiki> (default H)",
+              "Opens or closes the wiki without holding the book"
+            ],
+            [
+              "Sneak block lookup",
+              "Sneak + right-click a block with Era Handbook",
+              "Jumps to the entry bound to that block in item_bindings"
+            ],
+            [
+              "Container hover lookup",
+              "Hover an item slot and press §<key;key.wikiera.open_wiki>",
+              "Opens that item's bound entry and recipes"
+            ],
+            [
+              "Recipe slot click",
+              "Click any item icon in a recipe card or item grid",
+              "Jumps to that ingredient or output entry"
+            ]
           ]
         },
         {
           "type": "callout",
           "style": "info",
-          "title": "Unindexed blocks",
-          "text": "Sneak-right-clicking a block with no bound entry (such as dirt or an unsupported mod block) shows a brief action-bar notice."
+          "title": "Blocks without an entry",
+          "text": "Sneak-right-clicking a block that has no registered wiki entry (such as vanilla dirt or an unsupported mod block) shows a short action-bar message without activating the block."
         }
       ]
     },
@@ -37,20 +72,20 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Entries pair schematic diagrams with crafting and machine recipe cards. Use the top-right toggle on a recipe card to switch between Crafting Recipes and Uses, and use the page arrows to browse multiple recipes."
+          "text": "Entries combine schematic images with live crafting, smelting, and machine recipe cards. Use the buttons in the top-right corner of any recipe card to switch between Recipes and Uses, and click the page arrows when an item has multiple recipes."
         },
         {
           "type": "image",
           "texture": "wikiera:textures/gui/illustrations/eu_network_diagram.png",
           "width": 240,
           "height": 84,
-          "caption": "Example layout: Generator, BatBox, Transformer, LV machine"
+          "caption": "Example schematic: Generator, BatBox, LV Transformer, and LV machine"
         },
         {
           "type": "callout",
           "style": "warning",
-          "title": "Inventory key protection",
-          "text": "Typing in the search bar intercepts your inventory key (such as E) so it does not close the screen."
+          "title": "Search input focus",
+          "text": "While the top search box is focused, Wikiera captures your inventory key (such as E) so typing English queries does not close the screen."
         }
       ]
     },
@@ -60,7 +95,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Wikiera loads entries through the client resource manager. After editing a resource pack or mod entry while the game is running, press §eF3 + T§r or click Reload to refresh entries, search indices, and item bindings."
+          "text": "Wikiera reads all JSON files through the client resource manager. After editing a resource pack or mod wiki file in a running client, press F3 + T or click the top-bar Reload button to rebuild the category tree, search index, and item bindings."
         }
       ]
     }

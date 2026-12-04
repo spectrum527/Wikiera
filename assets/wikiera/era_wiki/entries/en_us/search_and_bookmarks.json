@@ -3,25 +3,32 @@
   "category": "guide",
   "order": 30,
   "title": "Search, bookmarks, and navigation",
-  "summary": "Full-text search, back and forward history, and logical anchor bookmarks.",
+  "summary": "Cross-mod full-text search, logical anchor bookmarks, and back and forward reading history.",
   "icon": "minecraft:compass",
-  "tags": ["search", "bookmark", "history", "navigation", "anchor"],
+  "tags": [
+    "wikiera",
+    "search",
+    "bookmark",
+    "history",
+    "navigation",
+    "anchor"
+  ],
   "item_bindings": [],
   "sections": [
     {
-      "id": "search",
-      "title": "Full-text search",
+      "id": "overview",
+      "title": "Cross-book full-text search",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The top search box queries all loaded Era books across entry titles, section headings, body text, tags, and bound item IDs."
+          "text": "The top search bar queries every loaded book at once across entry titles, section headings, summaries, body text, tags, and bound item IDs."
         },
         {
           "type": "bullets",
           "items": [
-            "Accepts English, Chinese, and technical IDs such as §bEU§r, §bsolar§r, or §bdrone§r.",
-            "Ranks title matches first, followed by tag and item ID matches, then body text.",
-            "Click §b×§r to clear the query and return to the category tree."
+            "Accepts English terms, Chinese terms, and registry IDs such as EU, solar, drone, or cpera:cabinet.",
+            "Ranks title matches first, followed by tag and item ID matches, then section headings and body text, jumping straight to the matched section when a hit comes from body text.",
+            "Click the clear button on the right side of the search box to reset the query and restore the category tree."
           ]
         }
       ]
@@ -32,26 +39,26 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Click the ribbon icon in the top bar to bookmark the current section, or click it again to remove the bookmark. Open the Bookmarks tab in the left sidebar to jump to any saved section."
+          "text": "Click the ribbon button in the top bar to save the active section as a bookmark, or click it again to remove it. Open the Bookmarks tab in the left sidebar to jump to any saved entry."
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "Stable across languages",
-          "text": "Wikiera saves bookmarks as logical anchors (such as §bnamespace:entry#section§r) in §bconfig/wikiera/bookmarks.json§r. Resizing the window or switching between English and Chinese keeps bookmarks pointed at the same section."
+          "title": "Persistent across languages and window sizes",
+          "text": "Wikiera stores bookmarks as logical anchors (namespace:entry#section) inside config/wikiera/bookmarks.json. Resizing the client window or switching between English and Chinese keeps each bookmark pointed at the same section."
         }
       ]
     },
     {
       "id": "history",
-      "title": "History and sidebar controls",
+      "title": "Reading history and sidebar toggle",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "Back and Forward buttons preserve your scroll position when you jump through recipe ingredients.",
-            "The Home button opens the current book's landing entry.",
-            "The sidebar toggle collapses the left tree to give wide tables and code blocks more room."
+            "Back and Forward buttons record both the visited entry and your vertical scroll offset when clicking through recipe chains.",
+            "The Home button returns to the active book's configured landing_entry.",
+            "The sidebar toggle hides the left navigation tree to give wide specification tables and code blocks extra horizontal space."
           ]
         }
       ]
