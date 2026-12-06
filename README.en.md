@@ -4,7 +4,7 @@
 
 ![Wikiera Cover](assets/brand/cover.jpg)
 
-An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `2.2.2`), with zero-Java-dependency auto-discovery for external mods and resource packs.
+An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `3.0.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
 
 ## Core Features
 
