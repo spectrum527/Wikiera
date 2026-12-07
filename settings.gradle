@@ -12,10 +12,12 @@ pluginManagement {
 
 rootProject.name = 'wikiera'
 
+def forgeTargets = ['1.19.2', '1.20.1']
 def minecraftTargets = ['1.21.1', '26.1.2', '26.2']
-include 'common', 'forge:1.19.2'
+include 'common'
+forgeTargets.each { include "forge:$it" }
 minecraftTargets.each { include "neoforge:$it" }
 
 ['common', 'neoforge', 'forge'].each { project(":$it").projectDir = file("src/$it") }
 minecraftTargets.each { project(":neoforge:$it").projectDir = file("src/neoforge/$it") }
-project(':forge:1.19.2').projectDir = file('src/forge/1.19.2')
+forgeTargets.each { project(":forge:$it").projectDir = file("src/forge/$it") }

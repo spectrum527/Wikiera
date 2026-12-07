@@ -20,11 +20,12 @@
 
 ## 支持的平台与版本
 
-四端在同一套 Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
+五端在同一套 Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
 
 | 目标平台 | 加载器版本 | Java 版本 | Gradle 子模块 |
 |---|---|---|---|
 | Minecraft 1.19.2 | Forge `43.5.0` | Java 17 | `:forge:1.19.2` |
+| Minecraft 1.20.1 | Forge `47.4.28` | Java 17 | `:forge:1.20.1` |
 | Minecraft 1.21.1 | NeoForge `21.1.265` | Java 21 | `:neoforge:1.21.1` |
 | Minecraft 26.1.2 | NeoForge `26.1.2.128` | Java 25 | `:neoforge:26.1.2` |
 | Minecraft 26.2 | NeoForge `26.2.0.95` | Java 25 | `:neoforge:26.2` |
@@ -40,8 +41,8 @@ Wikiera/
 │       ├── model/          # WikiAnchor, WikiBook, WikiCategory, WikiEntry, WikiSection, WikiBlock (11 种)
 │       ├── nav/            # NavigationHistory (双栈), BookmarkStore (无限书签 JSON 持久化)
 │       └── text/           # RichTextParser, RichTextSegment, TextStyle
-├── src/minecraft/shared/   # Java 17 四端共用 Minecraft 与 UI 渲染逻辑
-├── src/forge/1.19.2/       # Forge 1.19.2 薄适配层
+├── src/minecraft/shared/   # Java 17 五端共用 Minecraft 与 UI 渲染逻辑
+├── src/forge/              # Forge 1.19.2 / 1.20.1 薄适配层
 ├── src/neoforge/           # NeoForge 1.21.1 / 26.1.2 / 26.2 适配层
 └── docs/
     └── ADDON_INTEGRATION.md # 外部模组接入指南（JSON 协议 + Java SPI）
@@ -56,8 +57,8 @@ Wikiera/
 # 仅运行单元测试
 ./gradlew :common:test
 
-# 四端全量构建与 Forge 1.19.2 重混淆打包
-./gradlew build :forge:1.19.2:reobfJar
+# 五端全量构建与 Forge 1.19.2 / 1.20.1 重混淆打包
+./gradlew build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 ```
 
 ## 外部模组接入
