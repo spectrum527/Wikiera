@@ -20,11 +20,12 @@ An independent, data-driven in-game interactive encyclopedia and engineering han
 
 ## Supported Platforms & Versions
 
-All four targets are maintained in a single Gradle `9.2.1` + ModDevGradle `2.0.148` multi-module workspace:
+All five targets are maintained in a single Gradle `9.2.1` + ModDevGradle `2.0.148` multi-module workspace:
 
 | Target Platform | Loader Version | Java Version | Gradle Subproject |
 |---|---|---|---|
 | Minecraft 1.19.2 | Forge `43.5.0` | Java 17 | `:forge:1.19.2` |
+| Minecraft 1.20.1 | Forge `47.4.28` | Java 17 | `:forge:1.20.1` |
 | Minecraft 1.21.1 | NeoForge `21.1.265` | Java 21 | `:neoforge:1.21.1` |
 | Minecraft 26.1.2 | NeoForge `26.1.2.128` | Java 25 | `:neoforge:26.1.2` |
 | Minecraft 26.2 | NeoForge `26.2.0.95` | Java 25 | `:neoforge:26.2` |
@@ -41,7 +42,7 @@ Wikiera/
 │       ├── nav/            # NavigationHistory (dual-stack), BookmarkStore (JSON persistence)
 │       └── text/           # RichTextParser, RichTextSegment, TextStyle
 ├── src/minecraft/shared/   # Java 17 shared Minecraft client & UI rendering layer
-├── src/forge/1.19.2/       # Forge 1.19.2 thin adapter
+├── src/forge/              # Forge 1.19.2 / 1.20.1 thin adapters
 ├── src/neoforge/           # NeoForge 1.21.1 / 26.1.2 / 26.2 adapters
 └── docs/
     └── ADDON_INTEGRATION.md # External mod integration guide (JSON protocol + Java SPI)
@@ -56,8 +57,8 @@ Wikiera/
 # Run core unit tests only
 ./gradlew :common:test
 
-# Build all four targets and produce the Forge 1.19.2 SRG reobfuscated JAR
-./gradlew build :forge:1.19.2:reobfJar
+# Build all five targets and produce the Forge 1.19.2 / 1.20.1 SRG reobfuscated JARs
+./gradlew build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 ```
 
 ## External Mod Integration

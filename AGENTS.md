@@ -24,11 +24,11 @@
 
 ## 3. 多平台架构与工程规范
 
-四端在同一 `main` 分支、Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
+五端在同一 `main` 分支、Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
 
 - **`:common`**（`src/common/`）：纯 **Java 17** 核心引擎（模型、JSON 加载器、全文检索、导航历史、书签持久化、富文本解析、Java SPI 接口），**零 Minecraft / 加载器依赖**（由 `:common:check` 自动门禁校验）。
-- **`src/minecraft/shared/`**：Java 17 四端共用 Minecraft 客户端渲染、蓝图排版与交互控制器。
-- **`:forge:1.19.2`**（Java 17）、**`:neoforge:1.21.1`**（Java 21）、**`:neoforge:26.1.2`** 与 **`:neoforge:26.2`**（Java 25）：各平台薄适配层。
+- **`src/minecraft/shared/`**：Java 17 五端共用 Minecraft 客户端渲染、蓝图排版与交互控制器。
+- **`:forge:1.19.2`**、**`:forge:1.20.1`**（Java 17）、**`:neoforge:1.21.1`**（Java 21）、**`:neoforge:26.1.2`** 与 **`:neoforge:26.2`**（Java 25）：各平台薄适配层。
 - **Java SPI 扩展点规范**：根包由 `com.erawiki` 迁移至 `com.wikiera` 后，SPI 服务接口全限定名为 `com.wikiera.core.api.EraWikiProvider` 与 `com.wikiera.core.api.EraRecipeProvider`，须同步更新 `ServiceLoader`、`README*`、`docs/ADDON_INTEGRATION.md` 及 `assets/wikiera/era_wiki/entries/{zh_cn,en_us}/addon_integration.json`。
 - **许可证规范**：代码采用 `LGPL-3.0-only`（`LICENSE`），原创程序化/手绘游戏美术采用 `CC BY-SA 4.0`（`LICENSE-ASSETS`，严禁残留 `Machinera` 标题或“重绘美术”字样）。
 
@@ -38,6 +38,6 @@
 # 核心引擎无平台依赖校验与全量单元测试
 ./gradlew :common:check
 
-# 四端全量编译与打包
-./gradlew build :forge:1.19.2:reobfJar
+# 五端全量编译与打包
+./gradlew build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 ```

@@ -1,0 +1,173 @@
+name: Build and Verify
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  common-check:
+    name: Common Check (Java 17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run common checks and unit tests
+        run: ./gradlew :common:check
+
+  build-targets:
+    name: Build ${{ matrix.label }}
+    needs: common-check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Forge 1.19.2
+            java: 17
+            tasks: :forge:1.19.2:build :forge:1.19.2:reobfJar
+            jar_glob: src/forge/1.19.2/build/libs/wikiera-forge-1.19.2-*.jar
+            pack_format: "9"
+            meta_file: META-INF/mods.toml
+          - label: Forge 1.20.1
+            java: 17
+            tasks: :forge:1.20.1:build :forge:1.20.1:reobfJar
+            jar_glob: src/forge/1.20.1/build/libs/wikiera-forge-1.20.1-*.jar
+            pack_format: "15"
+            meta_file: META-INF/mods.toml
+          - label: NeoForge 1.21.1
+            java: 21
+            tasks: :neoforge:1.21.1:build
+            jar_glob: src/neoforge/1.21.1/build/libs/wikiera-neoforge-1.21.1-*.jar
+            pack_format: "34"
+            meta_file: META-INF/neoforge.mods.toml
+          - label: NeoForge 26.1.2
+            java: 25
+            tasks: :neoforge:26.1.2:build
+            jar_glob: src/neoforge/26.1.2/build/libs/wikiera-neoforge-26.1.2-*.jar
+            pack_format: ""
+            meta_file: META-INF/neoforge.mods.toml
+          - label: NeoForge 26.2
+            java: 25
+            tasks: :neoforge:26.2:build
+            jar_glob: src/neoforge/26.2/build/libs/wikiera-neoforge-26.2-*.jar
+            pack_format: ""
+            meta_file: META-INF/neoforge.mods.toml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: matrix.java != 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build target
+        run: ./gradlew ${{ matrix.tasks }}
+      - name: Verify packaged JAR structure
+        shell: bash
+        run: |
+          shopt -s nullglob
+          jars=(${{ matrix.jar_glob }})
+          if [ ${#jars[@]} -eq 0 ]; then
+            echo "No JAR matched ${{ matrix.jar_glob }}"
+            exit 1
+          fi
+          jar="${jars[0]}"
+          echo "Verifying $jar"
+          python3 - "$jar" "${{ matrix.meta_file }}" "${{ matrix.pack_format }}" <<'PY'
+          import json, sys, zipfile
+          jar_path, meta_file, expected_pack_format = sys.argv[1], sys.argv[2], sys.argv[3]
+          with zipfile.ZipFile(jar_path) as zf:
+              names = set(zf.namelist())
+              for required in [meta_file, "pack.mcmeta", "LICENSE", "COPYING", "LICENSE-ASSETS", "NOTICE.md"]:
+                  assert required in names, f"Missing {required} in {jar_path}"
+              assert any(n.startswith("assets/wikiera/era_wiki/") for n in names), "Missing era_wiki assets"
+              assert any(n.startswith("com/wikiera/core/") for n in names), "Missing common core classes"
+              if expected_pack_format:
+                  pack = json.loads(zf.read("pack.mcmeta").decode("utf-8"))
+                  actual = str(pack["pack"]["pack_format"])
+                  assert actual == expected_pack_format, f"Expected pack_format={expected_pack_format}, got {actual}"
+          print("JAR verification passed:", jar_path)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.jar_glob }}
+
+  release-server-smoke:
+    name: Forge 1.20.1 Dedicated Server Smoke
+    needs: build-targets
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare EULA and boot Forge 1.20.1 dedicated server
+        run: |
+          mkdir -p src/forge/1.20.1/run
+          printf 'eula=true\n' > src/forge/1.20.1/run/eula.txt
+          python3 - <<'PY'
+          import os, signal, subprocess, sys, time
+          proc = subprocess.Popen(
+              ["./gradlew", ":forge:1.20.1:runServer", "--no-daemon"],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.STDOUT,
+              text=True,
+              start_new_session=True,
+          )
+          done = False
+          deadline = time.time() + 180
+          lines = []
+          try:
+              while time.time() < deadline:
+                  line = proc.stdout.readline()
+                  if not line:
+                      if proc.poll() is not None:
+                          break
+                      time.sleep(0.1)
+                      continue
+                  sys.stdout.write(line)
+                  sys.stdout.flush()
+                  lines.append(line)
+                  if "Done (" in line:
+                      done = True
+                      break
+          finally:
+              try:
+                  os.killpg(proc.pid, signal.SIGTERM)
+              except ProcessLookupError:
+                  pass
+              try:
+                  proc.wait(timeout=15)
+              except subprocess.TimeoutExpired:
+                  try:
+                      os.killpg(proc.pid, signal.SIGKILL)
+                  except ProcessLookupError:
+                      pass
+          output = "".join(lines)
+          debug_log = open("src/forge/1.20.1/run/logs/debug.log", encoding="utf-8").read()
+          assert done, "Server did not reach Done state within timeout"
+          assert "Creating FMLModContainer instance for com.wikiera.forge.WikieraForgeMod" in debug_log
+          assert "Generating PackInfo named mod:wikiera" in debug_log
+          assert "ModLoadingException" not in output and "FATAL" not in output
+          print("Forge 1.20.1 dedicated server smoke test passed!")
+          PY
