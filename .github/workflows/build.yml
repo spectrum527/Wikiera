@@ -121,6 +121,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Warm Forge 1.20.1 classes and Minecraft artifacts
+        run: ./gradlew :forge:1.20.1:classes --no-daemon --console=plain
       - name: Prepare EULA and boot Forge 1.20.1 dedicated server
         run: |
           mkdir -p src/forge/1.20.1/run
@@ -135,7 +137,7 @@ jobs:
               start_new_session=True,
           )
           done = False
-          deadline = time.time() + 180
+          deadline = time.time() + 240
           lines = []
           try:
               while time.time() < deadline:
