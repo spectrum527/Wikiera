@@ -1,10 +1,10 @@
-<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> Wikiera / 百科纪元 (<code>wikiera</code>)</h1>
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Wikiera / 百科纪元 (<code>wikiera</code>)</h1>
 
 <p><a href="README.md">简体中文</a> | <strong>English</strong></p>
 
 ![Wikiera Cover](assets/brand/cover.jpg)
 
-An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `3.0.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
+An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `3.0.1`), with zero-Java-dependency auto-discovery for external mods and resource packs.
 
 ## Core Features
 
@@ -69,4 +69,4 @@ See [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md) to integrate your mod
 
 - **Source Code**: [LGPL-3.0-only](LICENSE) (companion GPL-3.0 text in [COPYING](COPYING)).
 - **Original Game Assets**: [CC BY-SA 4.0](LICENSE-ASSETS).
-- See [NOTICE.md](NOTICE.md) for copyright and third-party dependency notices.
+- See [NOTICE.md](NOTICE.md) for copyright and third-party dependency notices. All Era Ecosystem repositories (hosted across `spectrum527`, `Alexme9125`, and `MongolslingoNavy` on GitHub) are authored and maintained by the same maintainer team (Alex9125 / Era Ecosystem).

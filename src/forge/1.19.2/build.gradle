@@ -63,4 +63,5 @@ tasks.named('jar', Jar) {
     from(rootProject.rootDir) {
         include 'LICENSE', 'COPYING', 'LICENSE-ASSETS', 'NOTICE.md'
     }
+    from(rootProject.file('assets/brand/logo.png'))
 }

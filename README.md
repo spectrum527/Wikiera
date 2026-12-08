@@ -1,10 +1,10 @@
-<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> 百科纪元 / Wikiera (<code>wikiera</code>)</h1>
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> 百科纪元 / Wikiera (<code>wikiera</code>)</h1>
 
 <p><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
 
 ![百科纪元 (Wikiera) 项目封面](assets/brand/cover.jpg)
 
-面向 **纪元（Era）模组生态** 的统一游戏内交互式百科与指南引擎（版本 `3.0.0`），同时支持外部模组与资源包零 Java 依赖自动接入。
+面向 **纪元（Era）模组生态** 的统一游戏内交互式百科与指南引擎（版本 `3.0.1`），同时支持外部模组与资源包零 Java 依赖自动接入。
 
 ## 核心特性
 
@@ -69,4 +69,4 @@ Wikiera/
 
 - 源代码采用 [LGPL-3.0-only](LICENSE)（配套 GPL-3.0 文本见 [COPYING](COPYING)）。
 - 本项目原创程序化/手绘游戏美术采用 [CC BY-SA 4.0](LICENSE-ASSETS)。
-- 详细版权与第三方依赖说明见 [NOTICE.md](NOTICE.md)。
+- 详细版权与第三方依赖说明见 [NOTICE.md](NOTICE.md)。纪元（Era）模组生态各仓库（`spectrum527`、`Alexme9125`、`MongolslingoNavy`）均由同一作者与维护团队（Alex9125 / Era Ecosystem）统一维护。

@@ -18,6 +18,9 @@ Copyright (C) 2025–2026 Alex Xiao (Wikiera Project Contributors)
 
 **Wikiera (`wikiera`)** is an independent, open-source in-game interactive encyclopedia and handbook engine for the **Era** mod ecosystem. This project is not officially affiliated with or endorsed by Mojang AB, Microsoft, Minecraft Forge, NeoForged, or any third-party mod rights holders.
 
+All repositories in the Era tech mod ecosystem (hosted across the `spectrum527`, `Alexme9125`, and `MongolslingoNavy` GitHub accounts) are authored and maintained by the same maintainer team (Alex9125 / Era Ecosystem).
+纪元（Era）科技模组生态各仓库（分布于 `spectrum527`、`Alexme9125` 与 `MongolslingoNavy` GitHub 账号下）均由同一作者与维护团队（Alex9125 / Era Ecosystem）统一创作与维护。
+
 ## 3. 第三方依赖声明 / Third-Party Dependencies
 
 - **Google Gson** (`com.google.code.gson:gson`): Licensed under the Apache License, Version 2.0.

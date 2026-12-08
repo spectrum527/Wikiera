@@ -6,10 +6,10 @@ issueTrackerURL="https://github.com/spectrum527/Wikiera/issues"
 [[mods]]
 modId="wikiera"
 version="${version}"
-displayName="Wikiera"
+displayName="Wikiera (百科纪元)"
 displayURL="https://github.com/spectrum527/Wikiera"
-authors="Alex Xiao"
-logoFile="assets/wikiera/textures/gui/illustrations/wiki_welcome_banner.png"
+authors="Alex9125"
+logoFile="logo.png"
 logoBlur=false
 description="Wikiera (百科纪元) — an independent, data-driven in-game encyclopedia engine for the Era mod ecosystem with multi-mod discovery, live recipes, bookmarks, and full-text search."
 
@@ -23,6 +23,6 @@ side="BOTH"
 [[dependencies.wikiera]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.1,1.21)"
+versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"

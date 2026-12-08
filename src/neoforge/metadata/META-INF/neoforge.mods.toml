@@ -5,9 +5,11 @@ issueTrackerURL="https://github.com/spectrum527/Wikiera/issues"
 [[mods]]
 modId="wikiera"
 version="${version}"
-displayName="Wikiera"
+displayName="Wikiera (百科纪元)"
 displayURL="https://github.com/spectrum527/Wikiera"
-authors="Alex Xiao"
+authors="Alex9125"
+logoFile="logo.png"
+logoBlur=false
 description="Wikiera (百科纪元) — an independent, data-driven in-game encyclopedia engine for the Era mod ecosystem with multi-mod discovery, live recipes, bookmarks, and full-text search."
 
 [[dependencies.wikiera]]
