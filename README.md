@@ -6,6 +6,41 @@
 
 面向 **纪元（Era）模组生态** 的统一游戏内交互式百科与指南引擎（版本 `3.0.1`），同时支持外部模组与资源包零 Java 依赖自动接入。
 
+## 游戏画廊
+
+中文界面截图启用了 Modern UI；点击图片可查看原图。
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/01-power-grid-guide.png"><img src="docs/gallery/zh-cn/01-power-grid-guide.png" alt="电网指南（Modern UI）" width="260"></a><br>
+      电网指南（Modern UI）
+    </td>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/02-macerator-entry.png"><img src="docs/gallery/zh-cn/02-macerator-entry.png" alt="打粉机词条（Modern UI）" width="260"></a><br>
+      打粉机词条（Modern UI）
+    </td>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/03-molecular-transformer-entry.png"><img src="docs/gallery/zh-cn/03-molecular-transformer-entry.png" alt="分子重组仪词条（Modern UI）" width="260"></a><br>
+      分子重组仪词条（Modern UI）
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>更多截图</summary>
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/04-advera-overview.png"><img src="docs/gallery/zh-cn/04-advera-overview.png" alt="冒险纪元系统总览（Modern UI）" width="260"></a><br>
+      冒险纪元系统总览（Modern UI）
+    </td>
+  </tr>
+</table>
+
+</details>
+
 ## 核心特性
 
 - **统一跨模组百科架构**：通过 `assets/<modid>/era_wiki/` 资源包协议自动发现并合并所有已安装模组的百科分区（支持 `F3+T` 热重载），内置 `required_mod` 按需显示与 `zh_cn → en_us` 语言回退。

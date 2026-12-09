@@ -6,6 +6,23 @@
 
 An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `3.0.1`), with zero-Java-dependency auto-discovery for external mods and resource packs.
 
+## Gallery
+
+Click an image to view it at full size.
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/en/02-power-grid-guide.png"><img src="docs/gallery/en/02-power-grid-guide.png" alt="Power grid guide" width="260"></a><br>
+      Power grid guide
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/03-macerator-entry.png"><img src="docs/gallery/en/03-macerator-entry.png" alt="Macerator entry" width="260"></a><br>
+      Macerator entry
+    </td>
+  </tr>
+</table>
+
 ## Core Features
 
 - **Unified Cross-Mod Wiki Protocol**: Automatically discovers and merges documentation from any installed mod or resource pack via `assets/<modid>/era_wiki/` (with `F3+T` hot reload), supporting `required_mod` visibility filtering and `zh_cn → en_us` language fallback.
