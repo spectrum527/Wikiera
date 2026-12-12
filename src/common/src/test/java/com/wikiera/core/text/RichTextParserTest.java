@@ -3,14 +3,18 @@ package com.wikiera.core.text;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.wikiera.core.model.WikiAnchor;
-import java.util.List;
+
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 class RichTextParserTest {
 
     @Test
     void parsesInlineDirectivesWithExtraWhitespace() {
-        String raw = "使用 §< link ; mhera:getting_started#rubber ; 橡胶 > 制作导线，按 §< key ; key.wikiera.open_wiki > 查看 §< item ; mhera:wrench >。";
+        String raw =
+                "使用 §< link ; mhera:getting_started#rubber ; 橡胶 > 制作导线，按 §< key ;"
+                    + " key.wikiera.open_wiki > 查看 §< item ; mhera:wrench >。";
         List<RichTextSegment> segments = RichTextParser.parse(raw);
 
         assertEquals(7, segments.size());
@@ -19,7 +23,9 @@ class RichTextParserTest {
         RichTextSegment.Link link = assertInstanceOf(RichTextSegment.Link.class, segments.get(1));
         assertEquals("mhera:getting_started#rubber", link.target());
         assertEquals("橡胶", link.label());
-        assertEquals(WikiAnchor.of("mhera", "getting_started", "rubber"), link.anchor("wikiera").orElseThrow());
+        assertEquals(
+                WikiAnchor.of("mhera", "getting_started", "rubber"),
+                link.anchor("wikiera").orElseThrow());
 
         assertEquals(new RichTextSegment.Plain(" 制作导线，按 ", TextStyle.EMPTY), segments.get(2));
 
@@ -32,6 +38,13 @@ class RichTextParserTest {
         assertEquals("mhera:wrench", item.itemId());
 
         assertEquals(new RichTextSegment.Plain("。", TextStyle.EMPTY), segments.get(6));
+    }
+
+    @Test
+    void tableTextUsesVisibleLabelsWhileSearchRetainsIds() {
+        String text = "§<item;mhera:tank> / §<key;key.wikiera.open_wiki> / §<link;mhera:pump;泵>";
+        assertEquals("流体储存器 / H / 泵", RichTextParser.toPlainText(text, id -> "流体储存器", key -> "H"));
+        assertEquals("mhera:tank / key.wikiera.open_wiki / 泵", RichTextParser.toPlainText(text));
     }
 
     @Test
@@ -77,8 +90,12 @@ class RichTextParserTest {
         List<RichTextSegment> segments = RichTextParser.parse(raw);
 
         // Must not throw and must still parse the valid §<key;key.jump> directive
-        boolean foundKey = segments.stream()
-                .anyMatch(s -> s instanceof RichTextSegment.Keybind k && k.keyName().equals("key.jump"));
+        boolean foundKey =
+                segments.stream()
+                        .anyMatch(
+                                s ->
+                                        s instanceof RichTextSegment.Keybind k
+                                                && k.keyName().equals("key.jump"));
         assertTrue(foundKey);
 
         String plain = RichTextParser.toPlainText(raw);

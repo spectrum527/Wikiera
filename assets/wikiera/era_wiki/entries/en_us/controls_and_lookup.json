@@ -79,7 +79,7 @@
           "texture": "wikiera:textures/gui/illustrations/eu_network_diagram.png",
           "width": 240,
           "height": 84,
-          "caption": "Example schematic: Generator, BatBox, LV Transformer, and LV machine"
+          "caption": "A transformer steps tier 2 power (128 EU/p) down to tier 1 (32 EU/p) for the storage unit and machine."
         },
         {
           "type": "callout",

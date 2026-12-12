@@ -122,6 +122,7 @@ FONT_3X5 = {
     "N": ["110", "101", "101", "101", "101"],
     "O": ["010", "101", "101", "101", "010"],
     "P": ["110", "101", "110", "100", "100"],
+    "p": ["000", "110", "101", "110", "100"],
     "Q": ["010", "101", "101", "111", "011"],
     "R": ["110", "101", "110", "101", "101"],
     "S": ["011", "100", "010", "001", "110"],
@@ -153,8 +154,8 @@ FONT_3X5 = {
 
 def draw_pixel_text(img: Image.Image, x: int, y: int, text: str, color, scale: int = 1):
     cx = x
-    for ch in text.upper():
-        glyph = FONT_3X5.get(ch, FONT_3X5[" "])
+    for ch in text:
+        glyph = FONT_3X5.get(ch, FONT_3X5.get(ch.upper(), FONT_3X5[" "]))
         for r, row in enumerate(glyph):
             for c, bit in enumerate(row):
                 if bit == "1":
@@ -1130,7 +1131,7 @@ def build_welcome_banner() -> Image.Image:
 def build_eu_network_diagram() -> Image.Image:
     """
     §4.5 textures/gui/illustrations/eu_network_diagram.png (240x84):
-    Original schematic diagram: Generator -> Cable -> BatBox -> Transformer -> Machine.
+    Step down tier 2 power to tier 1 before feeding storage and a machine.
     """
     w, h = 240, 84
     img = Image.new("RGBA", (w, h), BP_BG)
@@ -1150,28 +1151,29 @@ def build_eu_network_diagram() -> Image.Image:
     fill_rect(img, 2, 2, w - 4, 12, SLATE_DARK)
     fill_rect(img, 2, 13, w - 4, 1, CYAN_MID)
     draw_pixel_text(img, 8, 5, "EU POWER GRID TOPOLOGY", CYAN_GLOW, scale=1)
-    draw_pixel_text(img, 168, 5, "SAFE LV 32 EU/T", EMERALD_BRIGHT, scale=1)
+    draw_pixel_text(img, 168, 5, "TIER 1 32 EU/p", EMERALD_BRIGHT, scale=1)
 
     # 4 Node Boxes connected by insulated cable arrows
     nodes = [
-        (8, 22, 44, 34, "GEN", "10 EU/T", FLAME_ORANGE),
-        (68, 22, 44, 34, "BATBOX", "40K EU", AMBER_BRIGHT),
-        (128, 22, 44, 34, "XFMR", "STEP DN", CYAN_BRIGHT),
-        (188, 22, 44, 34, "MACHINE", "LV 32", EMERALD_BRIGHT),
+        (8, 22, 44, 34, "TIER 2 IN", "128 EU/p", CYAN_BRIGHT),
+        (68, 22, 44, 34, "XFMR", "STEP DN", EMERALD_BRIGHT),
+        (128, 22, 44, 34, "STORAGE", "40K EU", EMERALD_BRIGHT),
+        (188, 22, 44, 34, "MACHINE", "32 EU/p", EMERALD_BRIGHT),
     ]
 
     for nx, ny, nw, nh, title, sub, accent in nodes:
         fill_rect(img, nx, ny, nw, nh, SLATE_DARK)
         border_rect(img, nx, ny, nw, nh, accent)
         fill_rect(img, nx + 1, ny + 1, nw - 2, 2, accent)
-        # Title centered-ish
-        draw_pixel_text(img, nx + 5, ny + 7, title, STEEL_WHITE, scale=1)
+        title_x = nx + (nw - (4 * len(title) - 1)) // 2
+        draw_pixel_text(img, title_x, ny + 7, title, STEEL_WHITE, scale=1)
         # Mini schematic icon strip
         fill_rect(img, nx + 5, ny + 15, nw - 10, 8, BP_BG)
         border_rect(img, nx + 5, ny + 15, nw - 10, 8, SLATE_LIGHT)
         fill_rect(img, nx + 7, ny + 17, nw - 16, 4, accent)
         # Sub-label
-        draw_pixel_text(img, nx + 5, ny + 26, sub, accent, scale=1)
+        sub_x = nx + (nw - (4 * len(sub) - 1)) // 2
+        draw_pixel_text(img, sub_x, ny + 26, sub, accent, scale=1)
 
     # Connecting cables with directional flow arrows
     for cx in (52, 112, 172):
@@ -1189,15 +1191,14 @@ def build_eu_network_diagram() -> Image.Image:
     # Bottom voltage tier reference bar
     fill_rect(img, 6, 62, w - 12, 16, SLATE_DARK)
     border_rect(img, 6, 62, w - 12, 16, SLATE_LIGHT)
-    tiers = [
-        (12, "LV:32", EMERALD_BRIGHT),
-        (66, "MV:128", CYAN_BRIGHT),
-        (124, "HV:512", AMBER_BRIGHT),
-        (182, "EV:2048", CRIMSON_BRIGHT),
-    ]
-    for tx, tlabel, tcol in tiers:
-        fill_rect(img, tx, 67, 4, 6, tcol)
-        draw_pixel_text(img, tx + 7, 68, tlabel, STEEL_WHITE, scale=1)
+    draw_pixel_text(img, 12, 64, "TIER", STEEL_WHITE)
+    draw_pixel_text(img, 12, 71, "MAX EU/p", STEEL_WHITE)
+    accents = [EMERALD_BRIGHT, CYAN_BRIGHT, AMBER_BRIGHT, CRIMSON_BRIGHT, FLUID_BRIGHT]
+    for tier, color in enumerate(accents, 1):
+        center = 63 + (tier - 1) * 37
+        voltage = str(32 * 4 ** (tier - 1))
+        draw_pixel_text(img, center - 1, 64, str(tier), color)
+        draw_pixel_text(img, center - 2 * len(voltage) + 1, 71, voltage, STEEL_WHITE)
 
     return img
 

@@ -7,16 +7,18 @@ import com.wikiera.core.model.WikiItemStack;
 import com.wikiera.core.model.WikiMachineRecipe;
 import com.wikiera.core.text.RichTextParser;
 import com.wikiera.core.text.RichTextSegment;
+import com.wikiera.core.text.TableLayout;
 import com.wikiera.core.text.TextStyle;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Renders all 11 {@link WikiBlock} types onto a {@link WikiCanvas}, returning the vertical height
@@ -121,15 +123,15 @@ public final class WikiBlockRenderer {
         int topPad = h.level() == 1 ? 6 : 4;
         int cy = y + topPad;
         if (h.level() == 1) {
-            canvas.fill(x, cy, x + 3, cy + 14, host.accentColor());
-            canvas.scaledText(h.text(), x + 8, cy + 1, 1.25F, WikiTheme.CONTENT_HEADING, false);
-            canvas.fill(x, cy + 16, x + width, cy + 17, WikiTheme.CONTENT_DIVIDER);
-            return topPad + 22;
+            int height = canvas.wrappedHeading(h.text(), x + 8, cy + 1, width - 8, 1.25F);
+            canvas.fill(x, cy, x + 3, cy + height, host.accentColor());
+            canvas.fill(x, cy + height + 2, x + width, cy + height + 3, WikiTheme.CONTENT_DIVIDER);
+            return topPad + height + 8;
         } else if (h.level() == 2) {
-            canvas.fill(x, cy + 1, x + 2, cy + 11, host.accentColor());
-            canvas.scaledText(h.text(), x + 6, cy + 1, 1.1F, WikiTheme.CONTENT_HEADING, false);
-            canvas.fill(x, cy + 13, x + width, cy + 14, 0xFFE2E8F0);
-            return topPad + 18;
+            int height = canvas.wrappedHeading(h.text(), x + 6, cy + 1, width - 6, 1.1F);
+            canvas.fill(x, cy + 1, x + 2, cy + height - 1, host.accentColor());
+            canvas.fill(x, cy + height + 1, x + width, cy + height + 2, 0xFFE2E8F0);
+            return topPad + height + 6;
         } else {
             canvas.text(
                     Component.literal(h.text()).withStyle(ChatFormatting.BOLD),
@@ -223,14 +225,7 @@ public final class WikiBlockRenderer {
                 }
                 curX += lw;
             } else if (seg instanceof RichTextSegment.Keybind keybind) {
-                WikiPlatformHost platform = WikiPlatformHost.Holder.get();
-                String keyLabel =
-                        platform != null
-                                ? platform.keyDisplayName(keybind.keyName())
-                                : keybind.keyName();
-                if (keyLabel.isEmpty()) {
-                    keyLabel = keybind.keyName();
-                }
+                String keyLabel = keyLabel(keybind.keyName());
                 int kw = canvas.fontWidth(keyLabel) + 8;
                 if (curX > x && curX + kw > rightLimit) {
                     curX = x;
@@ -380,73 +375,72 @@ public final class WikiBlockRenderer {
     // -------------------------------------------------------------------------
     // 5. Table
     // -------------------------------------------------------------------------
+    private static String keyLabel(String key) {
+        WikiPlatformHost platform = WikiPlatformHost.Holder.get();
+        String label = platform != null ? platform.keyDisplayName(key) : key;
+        return label.isEmpty() ? key : label;
+    }
+
+    private static String itemLabel(String id) {
+        WikiPlatformHost platform = WikiPlatformHost.Holder.get();
+        ItemStack stack = platform != null ? platform.resolveItem(id, 1) : ItemStack.EMPTY;
+        return stack.isEmpty() ? id : stack.getHoverName().getString();
+    }
+
+    private static String cellLabel(String cell) {
+        if (cell.indexOf('§') < 0) {
+            return cell;
+        }
+        return RichTextParser.toPlainText(
+                cell, WikiBlockRenderer::itemLabel, WikiBlockRenderer::keyLabel);
+    }
+
     private static int renderTable(
             WikiCanvas canvas, WikiBlock.Table table, int x, int y, int width) {
-        int cols = table.headers().size();
-        for (List<String> row : table.rows()) {
-            cols = Math.max(cols, row.size());
-        }
-        if (cols == 0) {
+        TableLayout layout = new TableLayout(canvas, table, width, WikiBlockRenderer::cellLabel);
+        if (layout.columns() == 0) {
             return 0;
         }
-        int[] desired = new int[cols];
-        for (int c = 0; c < cols; c++) {
-            desired[c] = 36;
-            if (c < table.headers().size()) {
-                desired[c] = Math.max(desired[c], canvas.fontWidth(table.headers().get(c)) + 12);
-            }
-            for (List<String> row : table.rows()) {
-                if (c < row.size()) {
-                    desired[c] = Math.max(desired[c], canvas.fontWidth(row.get(c)) + 12);
-                }
-            }
-        }
-        int totalDesired = 0;
-        for (int w : desired) {
-            totalDesired += w;
-        }
-        int[] colW = new int[cols];
-        int usedW = 0;
-        for (int c = 0; c < cols; c++) {
-            colW[c] =
-                    c == cols - 1
-                            ? Math.max(24, width - usedW)
-                            : Math.max(24, (int) ((long) desired[c] * width / Math.max(1, totalDesired)));
-            usedW += colW[c];
-        }
-
         int cy = y;
-        int rowH = 16;
         if (!table.headers().isEmpty()) {
-            canvas.fill(x, cy, x + width, cy + rowH, WikiTheme.TABLE_HEADER_BG);
-            int cx = x;
-            for (int c = 0; c < cols; c++) {
-                String hdr = c < table.headers().size() ? table.headers().get(c) : "";
-                canvas.clippedText(
-                        hdr, cx + 4, cy + 4, colW[c] - 8, WikiTheme.TABLE_HEADER_TEXT, false);
-                cx += colW[c];
-            }
-            cy += rowH;
+            cy += renderRow(canvas, layout, x, cy, width, -1);
         }
-
         for (int r = 0; r < table.rows().size(); r++) {
-            List<String> row = table.rows().get(r);
-            int bg = (r % 2 == 0) ? WikiTheme.TABLE_ROW_EVEN : WikiTheme.TABLE_ROW_ODD;
-            canvas.fill(x, cy, x + width, cy + rowH, bg);
-            int cx = x;
-            for (int c = 0; c < cols; c++) {
-                String cell = c < row.size() ? row.get(c) : "";
-                canvas.clippedText(cell, cx + 4, cy + 4, colW[c] - 8, WikiTheme.CONTENT_TEXT, false);
-                if (c > 0) {
-                    canvas.fill(cx, cy, cx + 1, cy + rowH, WikiTheme.TABLE_BORDER);
-                }
-                cx += colW[c];
-            }
-            canvas.fill(x, cy + rowH - 1, x + width, cy + rowH, WikiTheme.TABLE_BORDER);
-            cy += rowH;
+            cy += renderRow(canvas, layout, x, cy, width, r);
         }
         canvas.outline(x, y, width, cy - y, WikiTheme.TABLE_BORDER);
         return (cy - y) + 8;
+    }
+
+    private static int renderRow(
+            WikiCanvas canvas, TableLayout layout, int x, int y, int width, int index) {
+        boolean header = index < 0;
+        TableLayout.Row row = header ? layout.header() : layout.row(index);
+        int bg =
+                header
+                        ? WikiTheme.TABLE_HEADER_BG
+                        : (index % 2 == 0 ? WikiTheme.TABLE_ROW_EVEN : WikiTheme.TABLE_ROW_ODD);
+        int color = header ? WikiTheme.TABLE_HEADER_TEXT : WikiTheme.CONTENT_TEXT;
+        int bottom = y + row.height();
+        canvas.fill(x, y, x + width, bottom, bg);
+        int cx = x;
+        for (int c = 0; c < layout.columns(); c++) {
+            if (c > 0 && !header) {
+                canvas.fill(cx, y, cx + 1, bottom, WikiTheme.TABLE_BORDER);
+            }
+            if (c < row.cells().size()) {
+                int lineY = y + TableLayout.PADDING;
+                for (String line : row.cells().get(c)) {
+                    canvas.text(line, cx + TableLayout.PADDING, lineY, color, false);
+                    lineY += row.lineStep();
+                }
+            }
+            cx += layout.columnWidth(c);
+        }
+        if (!header) {
+            canvas.fill(x, bottom - 1, x + width, bottom, WikiTheme.TABLE_BORDER);
+        }
+        return row.height();
     }
 
     // -------------------------------------------------------------------------
@@ -548,6 +542,30 @@ public final class WikiBlockRenderer {
     // -------------------------------------------------------------------------
     // 7. Live Recipe Block (Vanilla Crafting/Smelting + SPI/Embedded Machine Recipes)
     // -------------------------------------------------------------------------
+    private static int renderRecipeHeader(
+            WikiCanvas canvas,
+            String title,
+            int x,
+            int y,
+            int width,
+            int left,
+            int right,
+            int bodyH) {
+        List<String> lines = canvas.wrapText(title, width - left - right);
+        int step = canvas.lineHeight() + 3;
+        int headerH = lines.size() * step + 10;
+        int totalH = headerH + bodyH;
+        canvas.fill(x, y, x + width, y + totalH, WikiTheme.CONTENT_CARD_BG);
+        canvas.outline(x, y, width, totalH, WikiTheme.CONTENT_CARD_BORDER);
+        canvas.fill(x, y, x + width, y + headerH, WikiTheme.TABLE_HEADER_BG);
+        int lineY = y + 7;
+        for (String line : lines) {
+            canvas.text(line, x + left, lineY, WikiTheme.TABLE_HEADER_TEXT, false);
+            lineY += step;
+        }
+        return headerH;
+    }
+
     private static int renderRecipeBlock(
             WikiCanvas canvas,
             Host host,
@@ -567,15 +585,6 @@ public final class WikiBlockRenderer {
         }
 
         int cardW = Math.min(width, 280);
-        int headerH = 22;
-        int bodyH = 74;
-        int totalH = headerH + bodyH;
-
-        canvas.fill(x, y, x + cardW, y + totalH, WikiTheme.CONTENT_CARD_BG);
-        canvas.outline(x, y, cardW, totalH, WikiTheme.CONTENT_CARD_BORDER);
-        canvas.fill(x, y, x + cardW, y + headerH, WikiTheme.TABLE_HEADER_BG);
-
-        // Title on left
         String title =
                 !block.title().isEmpty()
                         ? block.title()
@@ -584,10 +593,12 @@ public final class WikiBlockRenderer {
                                                 ? "gui.wikiera.recipe.mode.uses"
                                                 : "gui.wikiera.recipe.mode.crafting")
                                 .getString();
-        canvas.clippedText(title, x + 6, y + 7, cardW - 110, WikiTheme.TABLE_HEADER_TEXT, false);
+        int bodyH = 74;
+        int headerH = renderRecipeHeader(canvas, title, x, y, cardW, 6, 104, bodyH);
+        int totalH = headerH + bodyH;
 
         // Mode toggle buttons: Recipes | Uses
-        int btnY = y + 3;
+        int btnY = y + (headerH - 16) / 2;
         int craftBtnX = x + cardW - 96;
         int usesBtnX = x + cardW - 76;
         renderMiniIconButton(
@@ -737,7 +748,11 @@ public final class WikiBlockRenderer {
                     WikiTheme.CONTENT_HEADING,
                     false);
             String dur =
-                    String.format(Locale.ROOT, "%.1fs (%dt)", recipe.cookingTime() / 20.0F, recipe.cookingTime());
+                    String.format(
+                            Locale.ROOT,
+                            "%.1fs (%dt)",
+                            recipe.cookingTime() / 20.0F,
+                            recipe.cookingTime());
             canvas.text(dur, x + 118, y + 32, WikiTheme.CONTENT_TEXT_MUTED, false);
         }
     }
@@ -748,27 +763,29 @@ public final class WikiBlockRenderer {
     private static int renderMachineRecipeCard(
             WikiCanvas canvas, Host host, WikiMachineRecipe recipe, int x, int y, int width) {
         int cardW = Math.min(width, 290);
-        int headerH = 22;
-        int bodyH = 68;
-        int totalH = headerH + bodyH;
-
-        canvas.fill(x, y, x + cardW, y + totalH, WikiTheme.CONTENT_CARD_BG);
-        canvas.outline(x, y, cardW, totalH, WikiTheme.CONTENT_CARD_BORDER);
-        canvas.fill(x, y, x + cardW, y + headerH, WikiTheme.TABLE_HEADER_BG);
-
         // Machine icon + clickable header
         WikiPlatformHost platform = WikiPlatformHost.Holder.get();
         ItemStack machineStack =
                 platform != null ? platform.resolveItem(recipe.machine(), 1) : ItemStack.EMPTY;
-        int titleX = x + 6;
+        String name =
+                !recipe.machineName().isEmpty()
+                        ? recipe.machineName()
+                        : (!machineStack.isEmpty()
+                                ? machineStack.getHoverName().getString()
+                                : Component.translatable("gui.wikiera.recipe.machine").getString());
+        int bodyH = 68;
+        int headerH =
+                renderRecipeHeader(
+                        canvas, name, x, y, cardW, machineStack.isEmpty() ? 6 : 24, 8, bodyH);
+        int totalH = headerH + bodyH;
         if (!machineStack.isEmpty()) {
-            canvas.item(machineStack, x + 4, y + 3);
-            titleX = x + 24;
+            int iconY = y + (headerH - 16) / 2;
+            canvas.item(machineStack, x + 4, iconY);
             boolean mh =
                     host.isMouseInContentViewport()
-                            && isInside(host.mouseX(), host.mouseY(), x + 4, y + 3, 16, 16);
+                            && isInside(host.mouseX(), host.mouseY(), x + 4, iconY, 16, 16);
             host.registerClick(
-                    x + 4, y + 3, 16, 16, () -> host.navigateToItem(recipe.machine(), ""));
+                    x + 4, iconY, 16, 16, () -> host.navigateToItem(recipe.machine(), ""));
             if (mh) {
                 host.setItemTooltip(
                         machineStack,
@@ -777,14 +794,6 @@ public final class WikiBlockRenderer {
                                         .withStyle(ChatFormatting.AQUA)));
             }
         }
-        String name =
-                !recipe.machineName().isEmpty()
-                        ? recipe.machineName()
-                        : (!machineStack.isEmpty()
-                                ? machineStack.getHoverName().getString()
-                                : Component.translatable("gui.wikiera.recipe.machine").getString());
-        canvas.clippedText(name, titleX, y + 7, cardW - 32, WikiTheme.TABLE_HEADER_TEXT, false);
-
         renderMachineRecipeInner(canvas, host, recipe, x + 8, y + headerH + 6, cardW - 16);
         return totalH + 8;
     }
@@ -954,15 +963,11 @@ public final class WikiBlockRenderer {
                 img.height());
         int h = drawH + 6;
         if (!img.caption().isEmpty()) {
-            int cw = Math.min(width, canvas.fontWidth(img.caption()));
-            canvas.clippedText(
-                    img.caption(),
-                    x + (width - cw) / 2,
-                    y + h + 1,
-                    width,
-                    WikiTheme.CONTENT_TEXT_MUTED,
-                    false);
-            h += 12;
+            for (String line : canvas.wrapText(img.caption(), width)) {
+                int lineX = x + (width - canvas.fontWidth(line)) / 2;
+                canvas.text(line, lineX, y + h + 1, WikiTheme.CONTENT_TEXT_MUTED, false);
+                h += canvas.lineHeight() + 3;
+            }
         }
         return h + 6;
     }
