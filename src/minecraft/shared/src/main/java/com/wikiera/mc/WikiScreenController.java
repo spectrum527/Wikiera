@@ -12,7 +12,13 @@ import com.wikiera.core.model.WikiSection;
 import com.wikiera.core.nav.Bookmark;
 import com.wikiera.core.nav.BookmarkStore;
 import com.wikiera.core.nav.HistoryEntry;
-import com.wikiera.core.nav.NavigationHistory;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+import org.lwjgl.glfw.GLFW;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -20,10 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * Version-neutral controller for the modern industrial blueprint / engineering manual Wiki screen.
@@ -586,7 +588,8 @@ public final class WikiScreenController {
         int availW = Math.max(10, searchW - 22 - clearW);
 
         if (searchQuery.isEmpty() && !searchFocused) {
-            String placeholder = Component.translatable("gui.wikiera.search.placeholder").getString();
+            String placeholder =
+                    Component.translatable("gui.wikiera.search.placeholder").getString();
             canvas.clippedText(placeholder, textX, searchY + 5, availW, WikiTheme.SIDEBAR_TEXT_MUTED, false);
         } else {
             String display = searchQuery;
@@ -763,6 +766,14 @@ public final class WikiScreenController {
         chromeClicks.add(new ClickRegion(x, y, w, h, onClick));
     }
 
+    private void renderListLabel(
+            WikiCanvas canvas, String label, int x, int y, int width, int color, boolean hovered) {
+        canvas.clippedText(label, x, y, width, color, false);
+        if (hovered && canvas.fontWidth(label) > width) {
+            pendingTooltip = List.of(Component.literal(label));
+        }
+    }
+
     private int renderCategoryNode(
             WikiCanvas canvas,
             WikiRepository repo,
@@ -799,13 +810,14 @@ public final class WikiScreenController {
             canvas.item(icon, tx, y + 1);
             tx += 18;
         }
-        canvas.clippedText(
+        renderListLabel(
+                canvas,
                 cat.resolveTitle(repo.getLanguage()),
                 tx,
                 y + 5,
                 Math.max(10, x + width - tx - 2),
                 0xFFF1F5F9,
-                false);
+                hovered);
 
         String key = cat.fullId();
         sidebarClicks.add(
@@ -865,13 +877,14 @@ public final class WikiScreenController {
             canvas.item(icon, tx, y + 1);
             tx += 18;
         }
-        canvas.clippedText(
+        renderListLabel(
+                canvas,
                 entry.title(),
                 tx,
                 y + 5,
                 Math.max(10, x + width - tx - 2),
                 isActive ? WikiTheme.SIDEBAR_TEXT_ACTIVE : WikiTheme.SIDEBAR_TEXT,
-                false);
+                hovered);
 
         sidebarClicks.add(new ClickRegion(x, y, width, rowH, () -> navigateTo(entry.anchor(), true)));
         int curY = y + rowH + 1;
@@ -890,13 +903,14 @@ public final class WikiScreenController {
                 }
                 int dotX = x + indent + 12;
                 canvas.fill(dotX, curY + 5, dotX + 3, curY + 8, secActive ? accentColor : WikiTheme.SIDEBAR_TEXT_MUTED);
-                canvas.clippedText(
+                renderListLabel(
+                        canvas,
                         sec.title(),
                         dotX + 6,
                         curY + 3,
                         Math.max(10, x + width - dotX - 8),
                         secActive ? WikiTheme.SIDEBAR_TEXT_ACTIVE : WikiTheme.SIDEBAR_TEXT_MUTED,
-                        false);
+                        secHov);
                 WikiAnchor secAnchor = entry.sectionAnchor(sec.id());
                 sidebarClicks.add(new ClickRegion(x, curY, width, secH, () -> navigateTo(secAnchor, true)));
                 curY += secH + 1;
@@ -940,13 +954,14 @@ public final class WikiScreenController {
             canvas.fill(x, curY + 2, x + 3, curY + rowH - 2, ribbonColor);
 
             String label = resolveBookmarkLabel(repo, bm);
-            canvas.clippedText(
+            renderListLabel(
+                    canvas,
                     label,
                     x + 7,
                     curY + 6,
                     Math.max(10, width - 25),
                     isActive ? WikiTheme.SIDEBAR_TEXT_ACTIVE : WikiTheme.SIDEBAR_TEXT,
-                    false);
+                    hovered);
 
             sidebarClicks.add(new ClickRegion(x, curY, width - 16, rowH, () -> navigateTo(bm.anchor(), true)));
 
@@ -957,7 +972,12 @@ public final class WikiScreenController {
             if (delHov) {
                 canvas.fill(delX, delY, delX + 14, delY + 16, 0xFF7F1D1D);
             }
-            canvas.text("x", delX + 4, delY + 4, delHov ? 0xFFFFFFFF : WikiTheme.SIDEBAR_TEXT_MUTED, false);
+            canvas.text(
+                    "x",
+                    delX + 4,
+                    delY + 4,
+                    delHov ? 0xFFFFFFFF : WikiTheme.SIDEBAR_TEXT_MUTED,
+                    false);
             WikiAnchor bmAnchor = bm.anchor();
             sidebarClicks.add(
                     new ClickRegion(
@@ -1100,10 +1120,13 @@ public final class WikiScreenController {
             sectionYOffsets.put(section.id(), curY - startY);
             if (!section.title().isEmpty()) {
                 curY += 4;
-                canvas.fill(innerX, curY, innerX + 3, curY + 13, accentColor);
-                canvas.scaledText(section.title(), innerX + 7, curY + 1, 1.15F, WikiTheme.CONTENT_HEADING, false);
-                canvas.fill(innerX, curY + 15, innerX + innerW, curY + 16, WikiTheme.CONTENT_DIVIDER);
-                curY += 21;
+                int titleH =
+                        canvas.wrappedHeading(
+                                section.title(), innerX + 7, curY + 1, innerW - 7, 1.15F);
+                canvas.fill(innerX, curY, innerX + 3, curY + titleH, accentColor);
+                curY += titleH;
+                canvas.fill(innerX, curY + 2, innerX + innerW, curY + 3, WikiTheme.CONTENT_DIVIDER);
+                curY += 8;
             }
             int blockIdx = 0;
             for (WikiBlock block : section.blocks()) {
@@ -1152,11 +1175,15 @@ public final class WikiScreenController {
             canvas.item(icon, x + 1, y + 1);
             tx = x + 24;
         }
-        canvas.scaledText(entry.title(), tx, y + 2, 1.3F, WikiTheme.CONTENT_HEADING, false);
-        int h = 22;
-        if (!entry.summary().isEmpty()) {
-            canvas.clippedText(entry.summary(), tx, y + 18, Math.max(40, width - (tx - x)), WikiTheme.CONTENT_TEXT_MUTED, false);
-            h = 30;
+        int textW = width - (tx - x);
+        int h = 4 + canvas.wrappedHeading(entry.title(), tx, y + 2, textW, 1.3F);
+        if (entry.summary().isEmpty()) {
+            h += 4;
+        } else {
+            for (String line : canvas.wrapText(entry.summary(), textW)) {
+                canvas.text(line, tx, y + h, WikiTheme.CONTENT_TEXT_MUTED, false);
+                h += canvas.lineHeight() + 3;
+            }
         }
         canvas.fill(x, y + h, x + width, y + h + 2, accentColor);
         return h + 8;
@@ -1235,7 +1262,8 @@ public final class WikiScreenController {
             if (!sr.matchedSectionTitle().isEmpty()) {
                 title = title + " > " + sr.matchedSectionTitle();
             }
-            canvas.clippedText(title, tx, ry + 3, listW - (tx - listX) - 4, 0xFFF8FAFC, false);
+            renderListLabel(
+                    canvas, title, tx, ry + 3, listW - (tx - listX) - 4, 0xFFF8FAFC, hovered);
             canvas.clippedText(
                     sr.snippet().isEmpty() ? sr.entry().summary() : sr.snippet(),
                     tx,

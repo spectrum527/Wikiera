@@ -83,7 +83,7 @@
           "texture": "wikiera:textures/gui/illustrations/eu_network_diagram.png",
           "width": 240,
           "height": 84,
-          "caption": "词条内嵌示意图示例：发电机与储电盒经变压器接入低压机器"
+          "caption": "变压器将电压等级从 2 降到 1，最大电压从 128 EU/p 降到 32 EU/p，再由储电箱为机器供电。"
         },
         {
           "type": "callout",

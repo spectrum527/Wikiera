@@ -1,15 +1,18 @@
 package com.wikiera.mc;
 
-import java.util.List;
+import com.wikiera.core.text.TextMetrics;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 /**
- * Version-neutral 2D drawing surface bridged to Forge 1.19.2 ({@code PoseStack}),
- * NeoForge 1.21.1 ({@code GuiGraphics}), and NeoForge 26.x ({@code GuiGraphicsExtractor}).
- * All coordinates passed to drawing methods are screen-space pixels unless noted otherwise.
+ * Version-neutral 2D drawing surface bridged to Forge 1.19.2 ({@code PoseStack}), NeoForge 1.21.1
+ * ({@code GuiGraphics}), and NeoForge 26.x ({@code GuiGraphicsExtractor}). All coordinates passed
+ * to drawing methods are screen-space pixels unless noted otherwise.
  */
-public interface WikiCanvas {
+public interface WikiCanvas extends TextMetrics {
 
     /**
      * Draws a textured region from a 256x256 GUI atlas located at
@@ -181,6 +184,17 @@ public interface WikiCanvas {
     /** Draws a plain string scaled by {@code scale} at {@code (x, y)}. */
     void scaledText(String text, int x, int y, float scale, int argbColor, boolean shadow);
 
+    /** Draws a heading at its display scale and returns the space occupied by all lines. */
+    default int wrappedHeading(String title, int x, int y, int width, float scale) {
+        int step = (int) Math.ceil(lineHeight() * scale) + 2;
+        int height = 0;
+        for (String line : wrapText(title, (int) (width / scale))) {
+            scaledText(line, x, y + height, scale, WikiTheme.CONTENT_HEADING, false);
+            height += step;
+        }
+        return height;
+    }
+
     /** Renders an {@link ItemStack} icon at {@code (x, y)}. */
     void item(ItemStack stack, int x, int y);
 
@@ -199,15 +213,6 @@ public interface WikiCanvas {
     /** Disables the active scissor clip. */
     void disableScissor();
 
-    /** Returns pixel width of a plain string in the active Minecraft font. */
-    int fontWidth(String text);
-
     /** Returns pixel width of a {@link Component} in the active Minecraft font. */
     int fontWidth(Component text);
-
-    /** Returns the active font line height in pixels (typically 9). */
-    int lineHeight();
-
-    /** Truncates a plain string so its width does not exceed {@code maxWidth}. */
-    String plainSubstrByWidth(String text, int maxWidth);
 }

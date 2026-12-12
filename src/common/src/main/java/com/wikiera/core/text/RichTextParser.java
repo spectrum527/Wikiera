@@ -3,6 +3,7 @@ package com.wikiera.core.text;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 /**
  * Fault-tolerant parser for Wikiera inline rich text.
@@ -83,6 +84,12 @@ public final class RichTextParser {
      * @return plain text representation
      */
     public static String toPlainText(String input) {
+        return toPlainText(input, UnaryOperator.identity(), UnaryOperator.identity());
+    }
+
+    /** Resolves item and key names for plain text surfaces such as table cells. */
+    public static String toPlainText(
+            String input, UnaryOperator<String> itemName, UnaryOperator<String> keyName) {
         List<RichTextSegment> segments = parse(input);
         if (segments.isEmpty()) {
             return "";
@@ -94,9 +101,9 @@ public final class RichTextParser {
             } else if (segment instanceof RichTextSegment.Link link) {
                 sb.append(link.label());
             } else if (segment instanceof RichTextSegment.Keybind keybind) {
-                sb.append(keybind.keyName());
+                sb.append(keyName.apply(keybind.keyName()));
             } else if (segment instanceof RichTextSegment.ItemRef itemRef) {
-                sb.append(itemRef.itemId());
+                sb.append(itemName.apply(itemRef.itemId()));
             }
         }
         return sb.toString();
