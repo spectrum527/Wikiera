@@ -4,9 +4,9 @@
 
 ![Wikiera Cover](assets/brand/cover.jpg)
 
-> 3.9.9 is the final 3.x release of the Era mods. Future versions will overhaul the power system.
+> `main` tracks 4.x. See `Legacy` for 3.9.9.
 
-An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `3.9.9`), with zero-Java-dependency auto-discovery for external mods and resource packs.
+An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `4.0.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
 
 ## Gallery
 

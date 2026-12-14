@@ -202,16 +202,42 @@ public final class WikiJsonLoader {
     }
 
     private static WikiBlock.MachineRecipe parseMachineRecipe(JsonObject obj) {
+        String machine = getString(obj, "machine", "");
+        String unit = getString(obj, "energy_unit", "");
+        long rate = wholeNumber(obj, "energy_per_tick");
+        long total = wholeNumber(obj, "total_energy");
+        if (!obj.has("energy_unit")) {
+            // Only the 3.9.9 schema has a unitless signed-int rate. Never infer FE.
+            if (obj.has("total_energy") || rate > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException(machine + " requires energy_unit");
+            }
+            unit = "EU";
+        }
         return new WikiBlock.MachineRecipe(
-                getString(obj, "machine", ""),
+                machine,
                 getString(obj, "machine_name", ""),
                 parseItemStacks(obj.get("inputs")),
                 parseItemStacks(obj.get("outputs")),
-                getInt(obj, "energy_per_tick", 0),
-                getInt(obj, "duration_ticks", 0),
+                rate,
+                Math.toIntExact(wholeNumber(obj, "duration_ticks")),
                 getString(obj, "fluid_input", ""),
                 getString(obj, "fluid_output", ""),
-                WikiBlock.ProgressStyle.fromString(getString(obj, "progress_style", "arrow")));
+                WikiBlock.ProgressStyle.fromString(getString(obj, "progress_style", "arrow")),
+                unit,
+                total);
+    }
+
+    private static long wholeNumber(JsonObject obj, String key) {
+        if (!obj.has(key)) return 0;
+        JsonElement value = obj.get(key);
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
+            throw new IllegalArgumentException("Expected integer for " + key);
+        }
+        try {
+            return value.getAsBigDecimal().longValueExact();
+        } catch (ArithmeticException | NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid integer for " + key + ": " + value, ex);
+        }
     }
 
     private static List<WikiItemStack> parseItemStacks(JsonElement elem) {

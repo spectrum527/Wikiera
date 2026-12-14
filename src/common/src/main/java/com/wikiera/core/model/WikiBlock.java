@@ -207,20 +207,42 @@ public sealed interface WikiBlock
             String machineName,
             List<WikiItemStack> inputs,
             List<WikiItemStack> outputs,
-            int energyPerTick,
+            long energyPerTickLong,
             int durationTicks,
             String fluidInput,
             String fluidOutput,
-            ProgressStyle progressStyle)
+            ProgressStyle progressStyle,
+            String energyUnit,
+            long totalEnergy)
             implements WikiBlock {
+
+        /** 3.9.9 binary contract. The old constructor always describes EU. */
+        public MachineRecipe(String machine, String machineName, List<WikiItemStack> inputs,
+                List<WikiItemStack> outputs, int energyPerTick, int durationTicks,
+                String fluidInput, String fluidOutput, ProgressStyle progressStyle) {
+            this(machine, machineName, inputs, outputs, Math.max(0, energyPerTick),
+                    Math.max(0, durationTicks), fluidInput, fluidOutput, progressStyle, "EU");
+        }
+
+        /** Creates a fixed-rate recipe with an explicit unit and a checked total. */
+        public MachineRecipe(String machine, String machineName, List<WikiItemStack> inputs,
+                List<WikiItemStack> outputs, long energyPerTickLong, int durationTicks,
+                String fluidInput, String fluidOutput, ProgressStyle progressStyle, String energyUnit) {
+            this(machine, machineName, inputs, outputs, energyPerTickLong, durationTicks,
+                    fluidInput, fluidOutput, progressStyle, energyUnit, 0);
+        }
+
+        /** Legacy view. Consumers of 4.x recipes should use energyPerTickLong(). */
+        public int energyPerTick() {
+            return (int) Math.min(Integer.MAX_VALUE, energyPerTickLong);
+        }
 
         public MachineRecipe {
             machine = machine == null ? "" : machine.trim();
             machineName = machineName == null ? "" : machineName;
             inputs = inputs == null ? List.of() : List.copyOf(inputs);
             outputs = outputs == null ? List.of() : List.copyOf(outputs);
-            energyPerTick = Math.max(0, energyPerTick);
-            durationTicks = Math.max(0, durationTicks);
+            totalEnergy = WikiMachineRecipe.checkedTotal(energyPerTickLong, durationTicks, energyUnit, totalEnergy);
             fluidInput = fluidInput == null ? "" : fluidInput;
             fluidOutput = fluidOutput == null ? "" : fluidOutput;
             progressStyle = progressStyle == null ? ProgressStyle.ARROW : progressStyle;
@@ -233,11 +255,13 @@ public sealed interface WikiBlock
                     machineName,
                     inputs,
                     outputs,
-                    energyPerTick,
+                    energyPerTickLong,
                     durationTicks,
                     fluidInput,
                     fluidOutput,
-                    progressStyle);
+                    progressStyle,
+                    energyUnit,
+                    totalEnergy);
         }
 
         @Override

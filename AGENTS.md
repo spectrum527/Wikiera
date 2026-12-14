@@ -15,7 +15,7 @@
 
 | 正式中文名 | 正式英文名 | Mod ID | Maven Group / 目标 Java 根包名 | 内置百科路径 |
 |---|---|---|---|---|
-| **百科纪元** | **Wikiera** | `wikiera` | `com.wikiera`（待由 `com.erawiki` 迁移） | `assets/wikiera/era_wiki/` |
+| **百科纪元** | **Wikiera** | `wikiera` | `com.wikiera` | `assets/wikiera/era_wiki/` |
 | **机电纪元** | **Machinera** | `mhera` | `com.machinera.mhera` | `assets/mhera/era_wiki/` |
 | **环保纪元** | **Ecolera** | `ecera` | `com.ecolera.ecera` | `assets/ecera/era_wiki/` |
 | **物流纪元** | **Transitera** | `trera` | `com.transitera.trera` | `assets/trera/era_wiki/` |
@@ -24,7 +24,7 @@
 
 ## 3. 多平台架构与工程规范
 
-五端在同一 `main` 分支、Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
+`Legacy` 保留 3.9.9。`main` 仅维护 4.x，机器配方须显式传入能量单位和长整型功率或总额。五端在同一 `main` 分支、Gradle `9.2.1` + ModDevGradle `2.0.148` 多模块工程中统一维护：
 
 - **`:common`**（`src/common/`）：纯 **Java 17** 核心引擎（模型、JSON 加载器、全文检索、导航历史、书签持久化、富文本解析、Java SPI 接口），**零 Minecraft / 加载器依赖**（由 `:common:check` 自动门禁校验）。
 - **`src/minecraft/shared/`**：Java 17 五端共用 Minecraft 客户端渲染、蓝图排版与交互控制器。

@@ -108,12 +108,16 @@ assets/<modid>/era_wiki/
 | `table` | 参数对比表 | `headers`: `string[]`, `rows`: `string[][]` |
 | `item_showcase` | 物品展示卡片 | `title`, `items`: `[{ item, label, target? }]` |
 | `recipe` | 原版合成/熔炼视图 | `item`, `title`（自动从客户端 `RecipeManager` 读取并支持查配方/查用途） |
-| `machine_recipe` | 自定义机器加工配方 | `machine`, `machine_name`, `inputs`, `outputs`, `energy_per_tick`, `duration_ticks`, `fluid_input`, `fluid_output`, `progress_style` (`arrow`/`macerate`/`compress`/`extract`/`smelt`/`energy`) |
+| `machine_recipe` | 自定义机器加工配方 | `machine`, `machine_name`, `inputs`, `outputs`, `energy_unit`, `energy_per_tick`, `total_energy`, `duration_ticks`, `fluid_input`, `fluid_output`, `progress_style` (`arrow`/`macerate`/`compress`/`extract`/`smelt`/`energy`) |
 | `code` | 代码块 | `language`, `title`, `lines`: `string[]` |
 | `image` | 纹理插图 | `texture`, `width`, `height`, `caption` |
 | `divider` | 水平分割线 | 无额外字段 |
 
-> **提示**：词条中声明的 `machine_recipe` 块不仅会在当前页面渲染，还会自动被 `WikiRepository` 索引进全局机器配方表，供其他页面的“查配方 / 查用途”直接查询！
+4.x 机器配方用 `energy_unit` 指定 FE、HU 或 KU。固定功率填 `energy_per_tick` 和 `duration_ticks`，按次收费只填 `total_energy`。两种费用同时出现时，总额必须与功率乘时长一致。金额和功率均为非负 64 位整数，时长为非负 32 位整数。旧格式只允许不带单位的 32 位功率，仍按 EU 显示。
+
+Java 扩展在原有参数后加单位，按次费用可再加一个长整数。用 `energyPerTickLong()` 和 `totalEnergy()` 读取原值。保留的九参数构造器沿用 EU，旧 `energyPerTick()` 最多返回 `Integer.MAX_VALUE`。
+
+词条中声明的 `machine_recipe` 块不仅会在当前页面渲染，还会自动被 `WikiRepository` 索引进全局机器配方表，供其他页面的“查配方 / 查用途”直接查询！
 
 ---
 
@@ -197,11 +201,11 @@ public final class MyAddonRecipeProvider implements EraRecipeProvider {
                     "粉碎机",
                     List.of(WikiItemStack.of("minecraft:cobblestone", 1)),
                     List.of(WikiItemStack.of("minecraft:gravel", 1)),
-                    4,
+                    16L,
                     200,
                     "",
                     "",
-                    WikiBlock.ProgressStyle.MACERATE));
+                    WikiBlock.ProgressStyle.MACERATE, "FE"));
 
     @Override
     public String id() {

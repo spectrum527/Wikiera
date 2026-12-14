@@ -90,7 +90,7 @@ public final class WikiTheme {
     public static final int ICON_DANGER_U = 48;
     public static final int ICON_CHEVRON_RIGHT_U = 64;
     public static final int ICON_CHEVRON_DOWN_U = 80;
-    public static final int ICON_EU_BOLT_U = 96;
+    public static final int ICON_ENERGY_BOLT_U = 96;
     public static final int ICON_FLUID_DROP_U = 112;
     public static final int ICON_LINK_U = 128;
     public static final int ICON_RELOAD_U = 144;

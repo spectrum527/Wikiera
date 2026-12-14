@@ -83,7 +83,7 @@
           "texture": "wikiera:textures/gui/illustrations/eu_network_diagram.png",
           "width": 240,
           "height": 84,
-          "caption": "变压器将电压等级从 2 降到 1，最大电压从 128 EU/p 降到 32 EU/p，再由储电箱为机器供电。"
+          "caption": "发电机通过铜线向一级分流合流器供电。每条锡线支路最多传输 128 FE/t，经 BatBox 为机器供电。下表列出六种导线的总流量上限。"
         },
         {
           "type": "callout",

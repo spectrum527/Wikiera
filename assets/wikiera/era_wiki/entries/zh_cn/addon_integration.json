@@ -111,7 +111,7 @@
         },
         {
           "type": "paragraph",
-          "text": "需要在运行时动态生成词条，或向原版配方卡的「查合成 / 查用途」视图批量接入自定义机器配方时，可实现 com.wikiera.core.api.EraWikiProvider 或 EraRecipeProvider 接口，并在 META-INF/services/ 下登记标准 Java ServiceLoader 服务文件。"
+          "text": "机器配方用 energy_unit 标明 FE、HU 或 KU。固定功率填 energy_per_tick，按次收费填 total_energy。需要在运行时动态生成词条，或向原版配方卡的「查合成 / 查用途」视图批量接入自定义机器配方时，可实现 com.wikiera.core.api.EraWikiProvider 或 EraRecipeProvider 接口，并在 META-INF/services/ 下登记标准 Java ServiceLoader 服务文件。"
         }
       ]
     }

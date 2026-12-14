@@ -751,7 +751,7 @@ def build_wiki_widgets() -> Image.Image:
     ]
     draw_pattern(img, 80, 16, chev_d, p_nav)
 
-    # (96, 16) EU Bolt Icon (cyan/gold)
+    # (96, 16) Energy Bolt Icon (cyan/gold)
     eu_bolt = [
         "................",
         "........#####...",
@@ -1131,7 +1131,7 @@ def build_welcome_banner() -> Image.Image:
 def build_eu_network_diagram() -> Image.Image:
     """
     §4.5 textures/gui/illustrations/eu_network_diagram.png (240x84):
-    Step down tier 2 power to tier 1 before feeding storage and a machine.
+    FE generator, splitter, storage and load. Keep the legacy texture ID for resource packs.
     """
     w, h = 240, 84
     img = Image.new("RGBA", (w, h), BP_BG)
@@ -1150,15 +1150,15 @@ def build_eu_network_diagram() -> Image.Image:
     # Header bar
     fill_rect(img, 2, 2, w - 4, 12, SLATE_DARK)
     fill_rect(img, 2, 13, w - 4, 1, CYAN_MID)
-    draw_pixel_text(img, 8, 5, "EU POWER GRID TOPOLOGY", CYAN_GLOW, scale=1)
-    draw_pixel_text(img, 168, 5, "TIER 1 32 EU/p", EMERALD_BRIGHT, scale=1)
+    draw_pixel_text(img, 8, 5, "FE POWER GRID", CYAN_GLOW, scale=1)
+    draw_pixel_text(img, 148, 5, "COPPER > TIN BRANCH", EMERALD_BRIGHT, scale=1)
 
     # 4 Node Boxes connected by insulated cable arrows
     nodes = [
-        (8, 22, 44, 34, "TIER 2 IN", "128 EU/p", CYAN_BRIGHT),
-        (68, 22, 44, 34, "XFMR", "STEP DN", EMERALD_BRIGHT),
-        (128, 22, 44, 34, "STORAGE", "40K EU", EMERALD_BRIGHT),
-        (188, 22, 44, 34, "MACHINE", "32 EU/p", EMERALD_BRIGHT),
+        (8, 22, 44, 34, "GENERATOR", "40 FE/t", CYAN_BRIGHT),
+        (68, 22, 44, 34, "SPLITTER I", "128 FE/t", EMERALD_BRIGHT),
+        (128, 22, 44, 34, "BATBOX", "160K FE", EMERALD_BRIGHT),
+        (188, 22, 44, 34, "MACHINE", "8 FE/t", EMERALD_BRIGHT),
     ]
 
     for nx, ny, nw, nh, title, sub, accent in nodes:
@@ -1188,17 +1188,17 @@ def build_eu_network_diagram() -> Image.Image:
         px(img, cx + 13, 40, CYAN_GLOW)
         px(img, cx + 12, 41, CYAN_GLOW)
 
-    # Bottom voltage tier reference bar
+    # Maximum aggregate cable throughput
     fill_rect(img, 6, 62, w - 12, 16, SLATE_DARK)
     border_rect(img, 6, 62, w - 12, 16, SLATE_LIGHT)
-    draw_pixel_text(img, 12, 64, "TIER", STEEL_WHITE)
-    draw_pixel_text(img, 12, 71, "MAX EU/p", STEEL_WHITE)
-    accents = [EMERALD_BRIGHT, CYAN_BRIGHT, AMBER_BRIGHT, CRIMSON_BRIGHT, FLUID_BRIGHT]
+    draw_pixel_text(img, 12, 64, "CABLE", STEEL_WHITE)
+    draw_pixel_text(img, 12, 71, "MAX FE/t", STEEL_WHITE)
+    accents = [EMERALD_BRIGHT, CYAN_BRIGHT, AMBER_BRIGHT, CRIMSON_BRIGHT, FLUID_BRIGHT, EMERALD_GLOW]
     for tier, color in enumerate(accents, 1):
-        center = 63 + (tier - 1) * 37
-        voltage = str(32 * 4 ** (tier - 1))
+        center = 59 + (tier - 1) * 32
+        throughput = str(128 * 4 ** (tier - 1))
         draw_pixel_text(img, center - 1, 64, str(tier), color)
-        draw_pixel_text(img, center - 2 * len(voltage) + 1, 71, voltage, STEEL_WHITE)
+        draw_pixel_text(img, center - 2 * len(throughput) + 1, 71, throughput, STEEL_WHITE)
 
     return img
 

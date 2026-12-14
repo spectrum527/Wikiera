@@ -26,7 +26,7 @@
         {
           "type": "bullets",
           "items": [
-            "Accepts English terms, Chinese terms, and registry IDs such as EU, solar, drone, or cpera:cabinet.",
+            "Accepts English terms, Chinese terms, and registry IDs such as FE, solar, drone, or cpera:cabinet.",
             "Ranks title matches first, followed by tag and item ID matches, then section headings and body text, jumping straight to the matched section when a hit comes from body text.",
             "Click the clear button on the right side of the search box to reset the query and restore the category tree."
           ]

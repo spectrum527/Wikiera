@@ -593,7 +593,10 @@ public final class WikiBlockRenderer {
                                                 ? "gui.wikiera.recipe.mode.uses"
                                                 : "gui.wikiera.recipe.mode.crafting")
                                 .getString();
-        int bodyH = 74;
+        WikiClientRuntime.RecipeCardEntry active = recipes.isEmpty() ? null : recipes.get(state.pageIndex);
+        List<String> footer = active == null || active.isVanilla()
+                ? List.of() : recipeFooter(canvas, active.machine(), cardW - 16);
+        int bodyH = Math.max(74, footerHeight(canvas, footer));
         int headerH = renderRecipeHeader(canvas, title, x, y, cardW, 6, 104, bodyH);
         int totalH = headerH + bodyH;
 
@@ -675,11 +678,10 @@ public final class WikiBlockRenderer {
             return totalH + 8;
         }
 
-        WikiClientRuntime.RecipeCardEntry active = recipes.get(state.pageIndex);
         if (active.isVanilla()) {
             renderVanillaRecipeBody(canvas, host, active.vanilla(), x + 10, bodyY);
         } else {
-            renderMachineRecipeInner(canvas, host, active.machine(), x + 8, bodyY, cardW - 16);
+            renderMachineRecipeInner(canvas, host, active.machine(), footer, x + 8, bodyY, cardW - 16);
         }
         return totalH + 8;
     }
@@ -773,7 +775,8 @@ public final class WikiBlockRenderer {
                         : (!machineStack.isEmpty()
                                 ? machineStack.getHoverName().getString()
                                 : Component.translatable("gui.wikiera.recipe.machine").getString());
-        int bodyH = 68;
+        List<String> footer = recipeFooter(canvas, recipe, cardW - 16);
+        int bodyH = Math.max(68, footerHeight(canvas, footer));
         int headerH =
                 renderRecipeHeader(
                         canvas, name, x, y, cardW, machineStack.isEmpty() ? 6 : 24, 8, bodyH);
@@ -794,7 +797,7 @@ public final class WikiBlockRenderer {
                                         .withStyle(ChatFormatting.AQUA)));
             }
         }
-        renderMachineRecipeInner(canvas, host, recipe, x + 8, y + headerH + 6, cardW - 16);
+        renderMachineRecipeInner(canvas, host, recipe, footer, x + 8, y + headerH + 6, cardW - 16);
         return totalH + 8;
     }
 
@@ -802,6 +805,7 @@ public final class WikiBlockRenderer {
             WikiCanvas canvas,
             Host host,
             WikiMachineRecipe recipe,
+            List<String> footer,
             int x,
             int y,
             int innerW) {
@@ -864,40 +868,52 @@ public final class WikiBlockRenderer {
                     recipe.fluidOutput(), curX + 16, slotY + 5, 56, WikiTheme.LINK_COLOR, false);
         }
 
-        // Footer: EU/t + duration + total EU
         int footY = y + 38;
-        int fx = x;
-        if (recipe.energyPerTick() > 0) {
-            canvas.blitGui(
-                    WikiConstants.TEX_WIDGETS,
-                    fx,
-                    footY - 3,
-                    WikiTheme.ICON_EU_BOLT_U,
-                    WikiTheme.ROW1_V,
-                    16,
-                    16);
-            String rate =
-                    Component.translatable("gui.wikiera.recipe.energy_rate", recipe.energyPerTick())
-                            .getString();
-            canvas.text(rate, fx + 17, footY + 1, WikiTheme.CONTENT_HEADING, false);
-            fx += 24 + canvas.fontWidth(rate);
+        int offset = 0;
+        if (recipe.energyPerTickLong() > 0 || recipe.totalEnergy() > 0) {
+            canvas.blitGui(WikiConstants.TEX_WIDGETS, x, footY - 3,
+                    WikiTheme.ICON_ENERGY_BOLT_U, WikiTheme.ROW1_V, 16, 16);
+            offset = 18;
+        }
+        for (String line : footer) {
+            canvas.text(line, x + offset, footY, WikiTheme.CONTENT_HEADING, false);
+            footY += canvas.lineHeight() + 2;
+        }
+    }
+
+    private static int footerHeight(WikiCanvas canvas, List<String> lines) {
+        return 52 + lines.size() * (canvas.lineHeight() + 2);
+    }
+
+    private static List<String> recipeFooter(WikiCanvas canvas, WikiMachineRecipe recipe, int width) {
+        List<String> labels = new ArrayList<>();
+        if (recipe.energyPerTickLong() > 0) {
+            labels.add(Component.translatable("gui.wikiera.recipe.energy_rate",
+                    recipe.energyPerTickLong(), recipe.energyUnit()).getString());
         }
         if (recipe.durationTicks() > 0) {
-            String sec = String.format(Locale.ROOT, "%.1f", recipe.durationTicks() / 20.0F);
-            String dur =
-                    Component.translatable(
-                                    "gui.wikiera.recipe.duration", sec, recipe.durationTicks())
-                            .getString();
-            canvas.text(dur, fx, footY + 1, WikiTheme.CONTENT_TEXT_MUTED, false);
-            fx += 10 + canvas.fontWidth(dur);
+            String sec = String.format(Locale.ROOT, "%.2f", recipe.durationTicks() / 20.0);
+            labels.add(Component.translatable("gui.wikiera.recipe.duration",
+                    sec, recipe.durationTicks()).getString());
         }
-        if (recipe.energyPerTick() > 0 && recipe.durationTicks() > 0) {
-            long totalEu = (long) recipe.energyPerTick() * recipe.durationTicks();
-            String tot =
-                    Component.translatable("gui.wikiera.recipe.total_energy", totalEu).getString();
-            canvas.clippedText(
-                    tot, fx, footY + 1, Math.max(20, x + innerW - fx), WikiTheme.CONTENT_TEXT_MUTED, false);
+        if (recipe.totalEnergy() > 0) {
+            labels.add(Component.translatable("gui.wikiera.recipe.total_energy",
+                    recipe.totalEnergy(), recipe.energyUnit()).getString());
         }
+        List<String> lines = new ArrayList<>();
+        int maxWidth = Math.max(1, width - 18);
+        String pending = "";
+        for (String label : labels) {
+            String joined = pending.isEmpty() ? label : pending + "   " + label;
+            if (!pending.isEmpty() && canvas.fontWidth(joined) > maxWidth) {
+                lines.addAll(canvas.wrapText(pending, maxWidth));
+                pending = label;
+            } else {
+                pending = joined;
+            }
+        }
+        if (!pending.isEmpty()) lines.addAll(canvas.wrapText(pending, maxWidth));
+        return lines;
     }
 
     // -------------------------------------------------------------------------
