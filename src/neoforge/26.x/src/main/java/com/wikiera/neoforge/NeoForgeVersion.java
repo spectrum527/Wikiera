@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -43,6 +44,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -75,6 +77,8 @@ public final class NeoForgeVersion {
             public InteractionResult use(Level level, Player player, InteractionHand hand) {
                 if (level.isClientSide()) {
                     WikiClientRuntime.get().openWiki(null);
+                } else if (player instanceof ServerPlayer serverPlayer) {
+                    awardHandbook(serverPlayer, "read");
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -87,12 +91,25 @@ public final class NeoForgeVersion {
                         Block block =
                                 context.getLevel().getBlockState(context.getClickedPos()).getBlock();
                         WikiClientRuntime.get().openForBlockOrNotify(player, block);
+                    } else if (player instanceof ServerPlayer serverPlayer) {
+                        awardHandbook(serverPlayer, "inspect");
                     }
                     return InteractionResult.SUCCESS;
                 }
                 return InteractionResult.PASS;
             }
         };
+    }
+
+    /** Look up the current data pack entry so a reload or a disabled advancement is safe. */
+    private static void awardHandbook(ServerPlayer player, String name) {
+        var server = player.level().getServer();
+        if (server == null) return;
+        var entry = server.getAdvancements().get(
+                Identifier.fromNamespaceAndPath("wikiera", "handbook/" + name));
+        if (entry != null && entry.value().criteria().containsKey("used")) {
+            player.getAdvancements().award(entry, "used");
+        }
     }
 
     public static boolean hasReceivedHandbook(Player player) {
@@ -108,13 +125,17 @@ public final class NeoForgeVersion {
     }
 
     public static final class Client {
-        private static volatile RecipeMap syncedRecipes = RecipeMap.EMPTY;
+        private record SyncedRecipes(net.minecraft.client.multiplayer.ClientPacketListener connection, RecipeMap recipes) {}
+        private static volatile SyncedRecipes syncedRecipes;
 
         private Client() {}
 
         public static void installClientHooks(IEventBus gameBus) {
-            gameBus.addListener(
-                    RecipesReceivedEvent.class, event -> syncedRecipes = event.getRecipeMap());
+            gameBus.addListener(RecipesReceivedEvent.class, event -> {
+                var connection = Minecraft.getInstance().getConnection();
+                syncedRecipes = connection == null ? null : new SyncedRecipes(connection, event.getRecipeMap());
+            });
+            gameBus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> syncedRecipes = null);
         }
 
         public static KeyMapping createOpenWikiKey() {
@@ -283,10 +304,12 @@ public final class NeoForgeVersion {
         }
 
         private static Collection<RecipeHolder<?>> activeRecipes() {
-            if (syncedRecipes != null && !syncedRecipes.values().isEmpty()) {
-                return syncedRecipes.values();
-            }
             Minecraft mc = Minecraft.getInstance();
+            var snapshot = syncedRecipes;
+            if (snapshot != null && mc != null && snapshot.connection() == mc.getConnection()
+                    && !snapshot.recipes().values().isEmpty()) {
+                return snapshot.recipes().values();
+            }
             if (mc != null && mc.getSingleplayerServer() != null) {
                 return mc.getSingleplayerServer().getRecipeManager().getRecipes();
             }

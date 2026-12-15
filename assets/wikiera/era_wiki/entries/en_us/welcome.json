@@ -27,7 +27,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Wikiera is the shared in-game encyclopedia for the Era tech mod ecosystem. Each loaded Era mod or compatible resource pack adds a book tab to the top bar containing item reference pages, parameter tables, crafting and smelting recipe views, custom machine cards, and reverse item lookup."
+          "text": "Wikiera is the shared in-game encyclopedia for the Era tech mod ecosystem. Each loaded Era mod or compatible resource pack adds a book tab to the top bar with item pages, parameter tables, crafting and smelting recipe cards, custom machine cards, and reverse item lookup."
         },
         {
           "type": "callout",
@@ -43,7 +43,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The top bar displays tabs only for mods installed in the active modpack and hides unloaded books automatically."
+          "text": "The top bar displays tabs only for loaded mods. Uninstalled mods stay hidden and do not leave invalid entries in the directory or search results."
         },
         {
           "type": "table",
@@ -71,17 +71,17 @@
             [
               "trera",
               "Transitera",
-              "Smart ports, electric cargo boats, transport drones, and long-range dispatch"
+              "Smart ports, electric cargo boats, cargo stations, transport drones, and remote operation terminals"
             ],
             [
               "mnera",
               "Monetera",
-              "UC coin minting, ATM exchange, macro price index, and village cooperation hubs"
+              "UC coin minting, ATM exchange, dynamic price index, and village cooperation hubs"
             ],
             [
               "cpera",
               "Computera",
-              "Computer Cabinets, Python scripting terminals, network logistics, and display walls"
+              "Computer cabinets, Python scripting terminals, network logistics, and display walls"
             ],
             [
               "avera",

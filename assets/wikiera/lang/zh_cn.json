@@ -1,4 +1,10 @@
 {
+  "advancements.wikiera.handbook.root.title": "百科纪元",
+  "advancements.wikiera.handbook.root.description": "取得一本《纪元百科全书》。",
+  "advancements.wikiera.handbook.read.title": "翻开第一页",
+  "advancements.wikiera.handbook.read.description": "手持《纪元百科全书》，对着空气使用它。",
+  "advancements.wikiera.handbook.inspect.title": "这是什么？",
+  "advancements.wikiera.handbook.inspect.description": "手持《纪元百科全书》，潜行时对方块使用它，查询词条。",
   "item.wikiera.era_handbook": "纪元百科全书",
   "item.wikiera.era_handbook.tooltip.open": "右键打开纪元生态百科全书",
   "item.wikiera.era_handbook.tooltip.sneak_block": "潜行右键世界方块直达对应词条",

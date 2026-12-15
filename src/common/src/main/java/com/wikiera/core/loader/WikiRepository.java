@@ -22,7 +22,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -34,6 +36,12 @@ import java.util.function.Predicate;
  * Java SPI providers ({@link EraWikiProvider}, {@link EraRecipeProvider}).
  */
 public final class WikiRepository {
+    private static final System.Logger LOG = System.getLogger(WikiRepository.class.getName());
+
+    private record Contribution(EraWikiProvider provider, int priority, long revision) {}
+
+    private final List<Contribution> contributors;
+    private final Set<Class<?>> reportedFailures = ConcurrentHashMap.newKeySet();
 
     /** Default fallback language when the requested language lacks an entry translation. */
     public static final String FALLBACK_LANGUAGE = "en_us";
@@ -65,7 +73,9 @@ public final class WikiRepository {
             Map<String, List<WikiAnchor>> itemBindings,
             List<WikiMachineRecipe> embeddedMachineRecipes,
             List<EraRecipeProvider> recipeProviders,
+            List<Contribution> contributors,
             WikiSearchIndex searchIndex) {
+        this.contributors = List.copyOf(contributors);
         this.language = language;
         this.books = books;
         this.booksById = booksById;
@@ -89,11 +99,68 @@ public final class WikiRepository {
      */
     public static WikiRepository load(
             Collection<WikiResource> resources, String language, Predicate<String> isModLoaded) {
-        List<EraWikiProvider> wikiProviders = new ArrayList<>();
-        ServiceLoader.load(EraWikiProvider.class).forEach(wikiProviders::add);
-        List<EraRecipeProvider> recipeProviders = new ArrayList<>();
-        ServiceLoader.load(EraRecipeProvider.class).forEach(recipeProviders::add);
-        return load(resources, language, isModLoaded, wikiProviders, recipeProviders);
+        return load(resources, language, isModLoaded, discover(EraWikiProvider.class), discover(EraRecipeProvider.class));
+    }
+
+    private static <T> List<T> discover(Class<T> type) {
+        var providers = new ArrayList<T>();
+        var iterator = ServiceLoader.load(type).iterator();
+        while (true) {
+            try {
+                if (!iterator.hasNext()) break;
+            } catch (ServiceConfigurationError | LinkageError | RuntimeException error) {
+                LOG.log(System.Logger.Level.WARNING, "Unable to enumerate " + type.getName(), error);
+                break;
+            }
+            try {
+                providers.add(iterator.next());
+            } catch (ServiceConfigurationError | LinkageError | RuntimeException error) {
+                LOG.log(System.Logger.Level.WARNING, "Skipping invalid service for " + type.getName(), error);
+            }
+        }
+        return providers;
+    }
+
+    /** Returns true when a dynamic provider has published new client data since this snapshot. */
+    public boolean providersChanged() {
+        for (var source : contributors) {
+            try {
+                if (source.revision() != source.provider().contentRevision()) return true;
+            } catch (ServiceConfigurationError | LinkageError | RuntimeException error) {
+                reportProviderError(source.provider(), error);
+            }
+        }
+        return false;
+    }
+
+    private void reportProviderError(Object provider, Throwable error) {
+        if (reportedFailures.add(provider.getClass())) {
+            LOG.log(System.Logger.Level.WARNING, "Wikiera provider failed: " + provider.getClass().getName(), error);
+        }
+    }
+
+    private static final class PendingBook implements EraWikiProvider.WikiBuilder {
+        final List<WikiBook> books = new ArrayList<>();
+        final List<WikiCategory> categories = new ArrayList<>();
+        final List<WikiEntry> entries = new ArrayList<>();
+
+        @Override
+        public PendingBook addBook(WikiBook book) {
+            books.add(Objects.requireNonNull(book));
+            return this;
+        }
+
+        @Override
+        public PendingBook addCategory(WikiCategory category) {
+            categories.add(Objects.requireNonNull(category));
+            return this;
+        }
+
+        @Override
+        public PendingBook addEntry(WikiEntry entry) {
+            entries.add(Objects.requireNonNull(entry));
+            return this;
+        }
     }
 
     /**
@@ -127,46 +194,48 @@ public final class WikiRepository {
                 if (res == null) {
                     continue;
                 }
-                ingestResource(res, rawBooks, rawCategories, rawEntries);
+                try {
+                    ingestResource(res, rawBooks, rawCategories, rawEntries);
+                } catch (RuntimeException error) {
+                    LOG.log(System.Logger.Level.WARNING, "Skipping invalid resource assets/"
+                            + res.namespace() + "/era_wiki/" + res.relativePath(), error);
+                }
             }
         }
 
-        // Merge Java SPI EraWikiProvider contributions in ascending priority order
-        if (wikiProviders != null && !wikiProviders.isEmpty()) {
-            List<EraWikiProvider> sortedProviders = new ArrayList<>(wikiProviders);
-            sortedProviders.sort(Comparator.comparingInt(EraWikiProvider::priority));
-            EraWikiProvider.WikiBuilder collector = new EraWikiProvider.WikiBuilder() {
-                @Override
-                public EraWikiProvider.WikiBuilder addBook(WikiBook book) {
-                    Objects.requireNonNull(book, "book must not be null");
-                    rawBooks.put(book.id(), book);
-                    return this;
-                }
-
-                @Override
-                public EraWikiProvider.WikiBuilder addCategory(WikiCategory category) {
-                    Objects.requireNonNull(category, "category must not be null");
-                    rawCategories
-                            .computeIfAbsent(category.namespace(), k -> new LinkedHashMap<>())
-                            .put(category.id(), category);
-                    return this;
-                }
-
-                @Override
-                public EraWikiProvider.WikiBuilder addEntry(WikiEntry entry) {
-                    Objects.requireNonNull(entry, "entry must not be null");
-                    rawEntries
-                            .computeIfAbsent(entry.namespace(), k -> new LinkedHashMap<>())
-                            .computeIfAbsent(entry.id(), k -> new LinkedHashMap<>())
-                            .put(entry.language(), entry);
-                    return this;
-                }
-            };
-            for (EraWikiProvider provider : sortedProviders) {
-                if (provider != null) {
-                    provider.register(collector);
+        // Read each provider's priority once. Failed contributions cannot partially overwrite a book.
+        List<Contribution> sorted = new ArrayList<>();
+        if (wikiProviders != null) {
+            for (var provider : wikiProviders) {
+                if (provider == null) continue;
+                try {
+                    sorted.add(new Contribution(provider, provider.priority(), provider.contentRevision()));
+                } catch (RuntimeException | LinkageError | ServiceConfigurationError error) {
+                    LOG.log(System.Logger.Level.WARNING, "Skipping provider " + provider.getClass().getName(), error);
                 }
             }
+        }
+        sorted.sort(Comparator.comparingInt(Contribution::priority));
+        List<Contribution> installed = new ArrayList<>();
+        for (var source : sorted) {
+            var batch = new PendingBook();
+            try {
+                source.provider().register(batch);
+            } catch (RuntimeException | LinkageError | ServiceConfigurationError error) {
+                LOG.log(System.Logger.Level.WARNING, "Skipping provider " + source.provider().getClass().getName(), error);
+                continue;
+            }
+            for (var book : batch.books) rawBooks.put(book.id(), book);
+            for (var category : batch.categories) {
+                rawCategories.computeIfAbsent(category.namespace(), k -> new LinkedHashMap<>())
+                        .put(category.id(), category);
+            }
+            for (var entry : batch.entries) {
+                rawEntries.computeIfAbsent(entry.namespace(), k -> new LinkedHashMap<>())
+                        .computeIfAbsent(entry.id(), k -> new LinkedHashMap<>())
+                        .put(entry.language(), entry);
+            }
+            installed.add(source);
         }
 
         // Filter books by required_mod and sort by (order, id)
@@ -257,6 +326,7 @@ public final class WikiRepository {
                 Collections.unmodifiableMap(frozenBindings),
                 List.copyOf(embeddedRecipeSet),
                 frozenRecipeProviders,
+                installed,
                 searchIndex);
     }
 
@@ -482,43 +552,27 @@ public final class WikiRepository {
      * results with {@code machine_recipe} blocks embedded in loaded wiki entries.
      */
     public List<WikiMachineRecipe> getMachineRecipesForOutput(String itemId) {
-        if (itemId == null || itemId.isBlank()) {
-            return List.of();
-        }
-        Set<WikiMachineRecipe> merged = new LinkedHashSet<>();
-        for (EraRecipeProvider provider : recipeProviders) {
-            List<WikiMachineRecipe> provided = provider.getRecipesForOutput(itemId);
-            if (provided != null) {
-                merged.addAll(provided);
-            }
-        }
-        for (WikiMachineRecipe recipe : embeddedMachineRecipes) {
-            if (recipe.produces(itemId)) {
-                merged.add(recipe);
-            }
-        }
-        return List.copyOf(merged);
+        return machineRecipes(itemId, true);
     }
 
-    /**
-     * Returns all machine recipes consuming {@code itemId}, merging {@link EraRecipeProvider} SPI
-     * results with {@code machine_recipe} blocks embedded in loaded wiki entries.
-     */
+    /** Returns all machine recipes consuming the given item, including embedded recipes. */
     public List<WikiMachineRecipe> getMachineRecipesForInput(String itemId) {
-        if (itemId == null || itemId.isBlank()) {
-            return List.of();
-        }
+        return machineRecipes(itemId, false);
+    }
+
+    private List<WikiMachineRecipe> machineRecipes(String itemId, boolean output) {
+        if (itemId == null || itemId.isBlank()) return List.of();
         Set<WikiMachineRecipe> merged = new LinkedHashSet<>();
         for (EraRecipeProvider provider : recipeProviders) {
-            List<WikiMachineRecipe> provided = provider.getRecipesForInput(itemId);
-            if (provided != null) {
-                merged.addAll(provided);
+            try {
+                var provided = output ? provider.getRecipesForOutput(itemId) : provider.getRecipesForInput(itemId);
+                if (provided != null) merged.addAll(List.copyOf(provided));
+            } catch (RuntimeException | LinkageError | ServiceConfigurationError error) {
+                reportProviderError(provider, error);
             }
         }
         for (WikiMachineRecipe recipe : embeddedMachineRecipes) {
-            if (recipe.consumes(itemId)) {
-                merged.add(recipe);
-            }
+            if (output ? recipe.produces(itemId) : recipe.consumes(itemId)) merged.add(recipe);
         }
         return List.copyOf(merged);
     }

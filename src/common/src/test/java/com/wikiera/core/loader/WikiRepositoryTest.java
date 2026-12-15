@@ -364,4 +364,69 @@ class WikiRepositoryTest {
         assertEquals(1, crushedUses.size());
         assertEquals("mhera:compressor", crushedUses.get(0).machine());
     }
+
+    @Test
+    void malformedFilesAndFailingProvidersCannotHideValidBooks() {
+        EraWikiProvider brokenPriority = new EraWikiProvider() {
+            public int priority() { throw new IllegalArgumentException("bad priority"); }
+            public void register(WikiBuilder builder) { fail("must not register"); }
+        };
+        EraWikiProvider broken = builder -> {
+            builder.addBook(WikiJsonLoader.parseBook("partial", "{}"));
+            throw new NoClassDefFoundError("optional addon is missing");
+        };
+        EraWikiProvider healthy = builder -> builder.addBook(WikiJsonLoader.parseBook("healthy", "{}"));
+        var badRecipes = new EraRecipeProvider() {
+            public String id() { return "bad"; }
+            public List<WikiMachineRecipe> getRecipesForOutput(String itemId) {
+                throw new IllegalStateException("bad output query");
+            }
+            public List<WikiMachineRecipe> getRecipesForInput(String itemId) {
+                return java.util.Collections.singletonList(null);
+            }
+        };
+        var resources = new java.util.ArrayList<>(sampleResources());
+        resources.add(0, new WikiResource("optional", "entries/en_us/bad.json", "{"));
+        var repo = WikiRepository.load(resources, "zh_cn", id -> true,
+                List.of(brokenPriority, broken, healthy), List.of(badRecipes));
+        assertTrue(repo.getBook("healthy").isPresent());
+        assertTrue(repo.getBook("partial").isEmpty());
+        assertTrue(repo.getBook("mhera").isPresent());
+        var recipe = repo.getMachineRecipesForOutput("mhera:crushed_iron_ore").get(0);
+        assertEquals("mhera:macerator", recipe.machine());
+        assertTrue(repo.getMachineRecipesForInput(recipe.inputs().get(0).item()).contains(recipe));
+    }
+
+    @Test
+    void resourceNamespaceOwnsBookAndItsReverseBindings() {
+        var repo = WikiRepository.load(List.of(
+                new WikiResource("owner", "book.json", """
+                        {"id":"renamed","landing_entry":"fruit"}
+                        """),
+                new WikiResource("owner","entries/en_us/fruit.json", """
+                        {"item_bindings":["owner:fruit"]}
+                        """)), "en_us", id -> true, List.of(), List.of());
+        assertEquals(WikiAnchor.of("owner", "fruit"), repo.resolveItemBinding("owner:fruit").orElseThrow());
+        assertEquals(WikiAnchor.of("owner", "fruit"), repo.getBook("owner").orElseThrow().landingEntry());
+        assertTrue(repo.getBook("renamed").isEmpty());
+    }
+
+    @Test
+    void dynamicProvidersRefreshOnlyAfterPublication() {
+        var generation = new java.util.concurrent.atomic.AtomicLong();
+        var provider = new EraWikiProvider() {
+            public long contentRevision() { return generation.get(); }
+            public void register(WikiBuilder builder) {
+                builder.addBook(WikiJsonLoader.parseBook("book" + generation.get(), "{}"));
+            }
+        };
+        var first = WikiRepository.load(List.of(), "en_us", id -> true, List.of(provider), List.of());
+        assertFalse(first.providersChanged());
+        generation.incrementAndGet();
+        assertTrue(first.providersChanged());
+        var second = WikiRepository.load(List.of(), "en_us", id -> true, List.of(provider), List.of());
+        assertFalse(second.providersChanged());
+        assertTrue(second.getBook("book1").isPresent());
+        assertTrue(second.getBook("book0").isEmpty());
+    }
 }

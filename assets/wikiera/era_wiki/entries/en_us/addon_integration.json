@@ -108,7 +108,7 @@
         },
         {
           "type": "paragraph",
-          "text": "For a machine_recipe, set energy_unit to FE, HU or KU. Give the rate in energy_per_tick or a fixed cost in total_energy. Mods that generate pages at runtime or expose custom machine recipes inside the Recipes and Uses toggle can implement com.wikiera.core.api.EraWikiProvider or EraRecipeProvider and register the implementation under META-INF/services/ for Java ServiceLoader."
+          "text": "For a machine_recipe, set energy_unit to FE, HU, or KU. Give the rate in energy_per_tick or a fixed cost in total_energy. Mods that generate pages at runtime or expose custom machine recipes inside the Recipes and Uses toggle can implement com.wikiera.core.api.EraWikiProvider or EraRecipeProvider and register the implementation under META-INF/services/ for Java ServiceLoader."
         }
       ]
     }

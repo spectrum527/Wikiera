@@ -1,0 +1,26 @@
+{
+  "parent": "wikiera:handbook/root",
+  "display": {
+    "icon": {
+      "${iconField}": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.wikiera.handbook.inspect.title"
+    },
+    "description": {
+      "translate": "advancements.wikiera.handbook.inspect.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "used": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 5
+  }
+}

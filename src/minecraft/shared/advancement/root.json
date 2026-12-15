@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "${iconField}": "wikiera:era_handbook"
+    },
+    "title": {
+      "translate": "advancements.wikiera.handbook.root.title"
+    },
+    "description": {
+      "translate": "advancements.wikiera.handbook.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "${background}"
+  },
+  "criteria": {
+    "received": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wikiera:era_handbook"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

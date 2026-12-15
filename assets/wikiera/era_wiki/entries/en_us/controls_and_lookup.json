@@ -17,7 +17,7 @@
   "sections": [
     {
       "id": "overview",
-      "title": "Opening and reverse-lookup actions",
+      "title": "Opening and lookup actions",
       "blocks": [
         {
           "type": "paragraph",
@@ -44,7 +44,7 @@
             [
               "Sneak block lookup",
               "Sneak + right-click a block with Era Handbook",
-              "Jumps to the entry bound to that block in item_bindings"
+              "Opens the entry for that block"
             ],
             [
               "Container hover lookup",
@@ -95,7 +95,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Wikiera reads all JSON files through the client resource manager. After editing a resource pack or mod wiki file in a running client, press F3 + T or click the top-bar Reload button to rebuild the category tree, search index, and item bindings."
+          "text": "Wikiera reads all JSON wiki files through the client resource manager. After editing a resource pack or mod wiki file while the game is running, press F3 + T or click the top-bar Reload button to refresh the category tree, search index, and item lookup table."
         }
       ]
     }

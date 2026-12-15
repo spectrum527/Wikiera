@@ -120,32 +120,35 @@ public final class WikiClientRuntime {
                 }
             }
         }
-        this.cachedResources = List.copyOf(converted);
-        rebuildRepository();
+        rebuildRepository(List.copyOf(converted));
     }
 
-    private synchronized void rebuildRepository() {
+    private synchronized void rebuildRepository(List<WikiResource> resources) {
         WikiPlatformHost host = WikiPlatformHost.Holder.get();
         String lang = host != null ? host.currentLanguageCode() : WikiRepository.FALLBACK_LANGUAGE;
-        this.loadedLanguage = lang;
-        this.repository =
-                WikiRepository.load(
-                        cachedResources,
-                        lang,
-                        modId -> host == null || host.isModLoaded(modId));
+        try {
+            WikiRepository next = WikiRepository.load(
+                    resources, lang, modId -> host == null || host.isModLoaded(modId));
+            this.cachedResources = resources;
+            this.repository = next;
+            this.loadedLanguage = lang;
+        } catch (RuntimeException | LinkageError | java.util.ServiceConfigurationError failure) {
+            LOG.warn("Keeping the previous Wikiera repository after a failed reload", failure);
+            return;
+        }
         LOG.info(
                 "Loaded Wikiera repository for language '{}': {} books",
                 lang,
                 repository.getBooks().size());
     }
 
-    /** Returns the active {@link WikiRepository}, rebuilding automatically if language changed. */
+    /** Returns the active {@link WikiRepository}, refreshing on language changes and new provider data. */
     public WikiRepository repository() {
         WikiPlatformHost host = WikiPlatformHost.Holder.get();
-        if (host != null) {
-            String activeLang = host.currentLanguageCode();
-            if (!activeLang.equals(loadedLanguage) && !cachedResources.isEmpty()) {
-                rebuildRepository();
+        if ((host != null && !loadedLanguage.isEmpty() && !loadedLanguage.equals(host.currentLanguageCode()))
+                || repository.providersChanged()) {
+            synchronized (this) {
+                rebuildRepository(cachedResources);
             }
         }
         return repository;
@@ -157,14 +160,13 @@ public final class WikiClientRuntime {
 
     public synchronized BookmarkStore bookmarks() {
         if (!bookmarksLoaded) {
-            bookmarksLoaded = true;
             Path file = bookmarksPath();
             if (file != null) {
                 try {
                     bookmarks = BookmarkStore.loadFromFile(file);
+                    bookmarksLoaded = true;
                 } catch (IOException ex) {
                     LOG.warn("Failed to load bookmarks from {}", file, ex);
-                    bookmarks = new BookmarkStore();
                 }
             }
         }
@@ -173,11 +175,11 @@ public final class WikiClientRuntime {
 
     public synchronized void saveBookmarks() {
         Path file = bookmarksPath();
-        if (file == null) {
+        if (file == null || !bookmarksLoaded) {
             return;
         }
         try {
-            bookmarks().saveToFile(file);
+            bookmarks.saveToFile(file);
         } catch (IOException ex) {
             LOG.warn("Failed to save bookmarks to {}", file, ex);
         }

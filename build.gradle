@@ -15,6 +15,18 @@ allprojects {
 subprojects {
     plugins.withId('java') {
         java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+        if (project.parent.name in ['forge', 'neoforge']) {
+            def forge = project.parent.name == 'forge'
+            def background = project.name.startsWith('26.')
+                    ? 'minecraft:gui/advancements/backgrounds/adventure'
+                    : 'minecraft:textures/gui/advancements/backgrounds/adventure.png'
+            tasks.named('processResources') {
+                from(rootProject.file('src/minecraft/shared/advancement')) {
+                    into "data/wikiera/${forge ? 'advancements' : 'advancement'}/handbook"
+                    expand iconField: forge ? 'item' : 'id', background: background
+                }
+            }
+        }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
         }

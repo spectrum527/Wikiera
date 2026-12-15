@@ -28,6 +28,14 @@ public interface EraWikiProvider {
     }
 
     /**
+     * Version of the client-side data used by this provider. Dynamic providers should return
+     * a cheap, stable value that changes after a successful catalog sync. Static books use zero.
+     */
+    default long contentRevision() {
+        return 0L;
+    }
+
+    /**
      * Contributes books, categories, and localized entries into the wiki repository.
      *
      * @param builder mutable collector receiving provider contributions
