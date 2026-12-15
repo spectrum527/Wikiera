@@ -37,6 +37,10 @@ Click an image to view it at full size.
   - **World Block Lookup**: Sneak + Right-click a world block to query the global `item_bindings` index and jump straight to its wiki entry.
 - **Optional Java SPI Extension**: Discovers `com.wikiera.core.api.EraWikiProvider` (dynamic books/entries) and `com.wikiera.core.api.EraRecipeProvider` (dynamic machine recipes and Uses queries) via `java.util.ServiceLoader`.
 
+## Advancements
+
+The Wikiera tab has three advancements. Obtain an Era Handbook, use it while looking into the air for “Page One”, then sneak and use it on a block for “What’s This?”. The keyboard shortcut opens the client interface without using the book.
+
 ## Supported Platforms & Versions
 
 All five targets are maintained in a single Gradle `9.2.1` + ModDevGradle `2.0.148` multi-module workspace:

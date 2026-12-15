@@ -3,7 +3,7 @@
   "category": "developer",
   "order": 10,
   "title": "模组与资源包接入规范",
-  "summary": "通过 assets/<modid>/era_wiki/ 目录在不引入编译依赖的情况下接入 JSON 词条，或通过 Java SPI 注入动态词条与机器配方。",
+  "summary": "在 assets/<modid>/era_wiki/ 目录下放置 JSON 文件即可零编译依赖接入词条，也可以通过 Java SPI 注册动态词条与机器配方。",
   "icon": "minecraft:comparator",
   "tags": [
     "wikiera",
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "附属模组与整合包资源包无需在编译期引入百科纪元 JAR 依赖。只需在资源目录 assets/<modid>/era_wiki/ 下按固定结构放置 JSON 文件，客户端启动及执行 F3+T 重载时便会自动扫描并挂载该分区。"
+          "text": "附属模组与整合包资源包不需要在编译期依赖百科纪元 JAR。只要在 assets/<modid>/era_wiki/ 下按固定结构放置 JSON 文件，客户端启动或执行 F3+T 重载时就会自动扫描并加载该分区。"
         },
         {
           "type": "code",
@@ -68,7 +68,7 @@
           "type": "callout",
           "style": "info",
           "title": "逻辑锚点与物品反向绑定",
-          "text": "每篇词条的首个小节建议统一命名为 overview，跨词条与跨模组链接使用 §<link;namespace:entry#overview;显示文本> 语法。词条中的 item_bindings 数组用于注册物品与方块 ID，供潜行查方块和背包悬停快捷键检索；客户端缺少当前语言文件时会自动回退读取 en_us 同名文件。"
+          "text": "每篇词条的首个小节建议统一命名为 overview，跨词条与跨模组链接的目标锚点统一写成 namespace:entry#overview。词条中的 item_bindings 数组用于注册物品与方块 ID，供潜行查方块和背包悬停快捷键检索；客户端缺少当前语言文件时会自动回退读取 en_us 同名文件。"
         }
       ]
     },
@@ -111,7 +111,7 @@
         },
         {
           "type": "paragraph",
-          "text": "机器配方用 energy_unit 标明 FE、HU 或 KU。固定功率填 energy_per_tick，按次收费填 total_energy。需要在运行时动态生成词条，或向原版配方卡的「查合成 / 查用途」视图批量接入自定义机器配方时，可实现 com.wikiera.core.api.EraWikiProvider 或 EraRecipeProvider 接口，并在 META-INF/services/ 下登记标准 Java ServiceLoader 服务文件。"
+          "text": "机器配方用 energy_unit 标明 FE、HU 或 KU，固定功率填 energy_per_tick，按次消耗填 total_energy。如果需要在运行时动态生成词条，或向配方卡的“查合成 / 查用途”视图批量注册自定义机器配方，可以实现 com.wikiera.core.api.EraWikiProvider 或 EraRecipeProvider 接口，并在 META-INF/services/ 下登记标准 Java ServiceLoader 服务文件。"
         }
       ]
     }

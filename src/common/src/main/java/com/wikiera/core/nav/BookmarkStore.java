@@ -11,7 +11,9 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -31,6 +33,7 @@ public final class BookmarkStore {
     private static final int SCHEMA_VERSION = 1;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    private boolean recovered;
     private final Map<WikiAnchor, Bookmark> bookmarks = new LinkedHashMap<>();
 
     /** Creates an empty bookmark store. */
@@ -128,62 +131,92 @@ public final class BookmarkStore {
      */
     public static BookmarkStore fromJson(String json) {
         BookmarkStore store = new BookmarkStore();
-        if (json == null || json.isBlank()) {
-            return store;
-        }
+        if (json == null || json.isBlank()) return store;
         JsonElement parsed;
         try {
             parsed = JsonParser.parseString(json);
         } catch (JsonSyntaxException e) {
+            store.recovered = true;
             return store;
         }
-        if (!parsed.isJsonObject()) {
+        JsonElement values = parsed.isJsonObject() ? parsed.getAsJsonObject().get("bookmarks") : null;
+        if (values == null || !values.isJsonArray()) {
+            store.recovered = true;
             return store;
         }
-        JsonArray arr = parsed.getAsJsonObject().getAsJsonArray("bookmarks");
-        if (arr == null) {
-            return store;
-        }
-        for (JsonElement elem : arr) {
+        for (JsonElement elem : values.getAsJsonArray()) {
             if (!elem.isJsonObject()) {
+                store.recovered = true;
                 continue;
             }
             JsonObject obj = elem.getAsJsonObject();
-            String anchorStr = obj.has("anchor") && obj.get("anchor").isJsonPrimitive()
-                    ? obj.get("anchor").getAsString()
-                    : null;
-            Optional<WikiAnchor> anchor = WikiAnchor.tryParse(anchorStr);
+            Optional<WikiAnchor> anchor = WikiAnchor.tryParse(store.text(obj, "anchor"));
             if (anchor.isEmpty()) {
+                store.recovered = true;
                 continue;
             }
-            String name = obj.has("name") && obj.get("name").isJsonPrimitive()
-                    ? obj.get("name").getAsString()
-                    : "";
             int color = Bookmark.DEFAULT_COLOR;
-            if (obj.has("color") && obj.get("color").isJsonPrimitive()) {
-                JsonElement colorElem = obj.get("color");
-                if (colorElem.getAsJsonPrimitive().isNumber()) {
-                    color = colorElem.getAsInt() & 0xFFFFFF;
+            if (obj.has("color")) {
+                JsonElement value = obj.get("color");
+                if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+                    color = (int) store.number(value, Bookmark.DEFAULT_COLOR) & 0xFFFFFF;
                 } else {
-                    color = WikiBook.parseHexColor(colorElem.getAsString(), Bookmark.DEFAULT_COLOR);
+                    color = WikiBook.parseHexColor(store.text(obj, "color"), -1);
+                    if (color < 0) {
+                        color = Bookmark.DEFAULT_COLOR;
+                        store.recovered = true;
+                    }
                 }
             }
-            long createdAt = obj.has("created_at") && obj.get("created_at").isJsonPrimitive()
-                    ? obj.get("created_at").getAsLong()
-                    : 0L;
-            store.addOrUpdate(new Bookmark(anchor.get(), name, color, createdAt));
+            long createdAt = obj.has("created_at") ? store.number(obj.get("created_at"), 0L) : 0L;
+            store.addOrUpdate(new Bookmark(anchor.get(), store.text(obj, "name"), color, createdAt));
         }
         return store;
+    }
+
+    private String text(JsonObject obj, String key) {
+        JsonElement value = obj.get(key);
+        if (value == null) return "";
+        if (value.isJsonPrimitive()) return value.getAsString();
+        recovered = true;
+        return "";
+    }
+
+    private long number(JsonElement value, long fallback) {
+        if (value.isJsonPrimitive()) {
+            try {
+                return Long.parseLong(value.getAsString());
+            } catch (NumberFormatException ignored) {
+                // A damaged optional field should not discard its bookmark.
+            }
+        }
+        recovered = true;
+        return fallback;
     }
 
     /** Saves all bookmarks to a UTF-8 JSON file, creating parent directories if needed. */
     public void saveToFile(Path path) throws IOException {
         Objects.requireNonNull(path, "path must not be null");
-        Path parent = path.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
+        Path parent = path.toAbsolutePath().getParent();
+        Files.createDirectories(parent);
+        if (recovered && Files.exists(path)) {
+            Path backup = Files.createTempFile(parent, path.getFileName() + ".damaged-", ".bak");
+            Files.copy(path, backup, StandardCopyOption.REPLACE_EXISTING);
+            System.getLogger(BookmarkStore.class.getName()).log(
+                    System.Logger.Level.WARNING, "Backed up damaged bookmarks to {0}", backup);
         }
-        Files.writeString(path, toJson(), StandardCharsets.UTF_8);
+        Path tmp = Files.createTempFile(parent, "wikiera-bookmarks-", ".tmp");
+        try {
+            Files.writeString(tmp, toJson(), StandardCharsets.UTF_8);
+            try {
+                Files.move(tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ex) {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+            recovered = false;
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 
     /**
@@ -191,7 +224,7 @@ public final class BookmarkStore {
      */
     public static BookmarkStore loadFromFile(Path path) throws IOException {
         Objects.requireNonNull(path, "path must not be null");
-        if (!Files.exists(path)) {
+        if (Files.notExists(path)) {
             return new BookmarkStore();
         }
         String content = Files.readString(path, StandardCharsets.UTF_8);

@@ -127,7 +127,11 @@ Java 扩展在原有参数后加单位，按次费用可再加一个长整数。
 
 ### 1. 动态注册百科内容：`EraWikiProvider`
 
-实现 `com.wikiera.core.api.EraWikiProvider`：
+资源包的 `book.json` 使用所在目录的命名空间作为书籍 ID。若 `id` 与目录不一致，加载器记录警告并以目录为准。损坏的文件会单独跳过。一个提供者注册失败时，本次提交的词条不会覆盖其他来源。
+
+目录随服务器数据变化的附属可覆盖 `contentRevision()`，在客户端成功替换数据后返回新的版本号。此方法会在查询百科时调用，应只读取内存中的版本。静态目录使用默认值 0。切换服务器后也要区分两次会话中序号相同的目录。
+
+下面的示例实现 `com.wikiera.core.api.EraWikiProvider`。
 
 ```java
 package com.example.myaddon.wiki;

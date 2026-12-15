@@ -38,9 +38,12 @@ public final class WikiJsonLoader {
     public static WikiBook parseBook(String namespace, String json) {
         JsonObject obj = JsonParser.parseString(json).getAsJsonObject();
         String id = getString(obj, "id", namespace);
-        if (id.isBlank()) {
-            id = namespace;
+        if (!id.isBlank() && !namespace.equalsIgnoreCase(id.trim())) {
+            System.getLogger(WikiJsonLoader.class.getName()).log(System.Logger.Level.WARNING,
+                    "Ignoring mismatched book ID {0} in assets/{1}/era_wiki/book.json. Using namespace {1}.",
+                    id, namespace);
         }
+        id = namespace;
         String requiredMod = getString(obj, "required_mod", "");
         int order = getInt(obj, "order", DEFAULT_ORDER);
         String icon = getString(obj, "icon", "");

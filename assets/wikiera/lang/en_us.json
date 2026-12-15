@@ -1,4 +1,10 @@
 {
+  "advancements.wikiera.handbook.root.title": "Wikiera",
+  "advancements.wikiera.handbook.root.description": "Obtain an Era Handbook.",
+  "advancements.wikiera.handbook.read.title": "Page One",
+  "advancements.wikiera.handbook.read.description": "Use the Era Handbook while looking into the air.",
+  "advancements.wikiera.handbook.inspect.title": "What’s This?",
+  "advancements.wikiera.handbook.inspect.description": "Sneak and use the Era Handbook on a block to look it up.",
   "item.wikiera.era_handbook": "Era Handbook",
   "item.wikiera.era_handbook.tooltip.open": "Right-click to open the Era Ecosystem Wiki",
   "item.wikiera.era_handbook.tooltip.sneak_block": "Sneak + Right-click a block to jump directly to its entry",

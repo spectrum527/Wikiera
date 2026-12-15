@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -63,6 +64,8 @@ public final class NeoForgeVersion {
                 ItemStack stack = player.getItemInHand(hand);
                 if (level.isClientSide()) {
                     WikiClientRuntime.get().openWiki(null);
+                } else if (player instanceof ServerPlayer serverPlayer) {
+                    awardHandbook(serverPlayer, "read");
                 }
                 return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
             }
@@ -74,12 +77,25 @@ public final class NeoForgeVersion {
                     if (context.getLevel().isClientSide()) {
                         Block block = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
                         WikiClientRuntime.get().openForBlockOrNotify(player, block);
+                    } else if (player instanceof ServerPlayer serverPlayer) {
+                        awardHandbook(serverPlayer, "inspect");
                     }
                     return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
                 }
                 return InteractionResult.PASS;
             }
         };
+    }
+
+    /** Look up the current data pack entry so a reload or a disabled advancement is safe. */
+    private static void awardHandbook(ServerPlayer player, String name) {
+        var server = player.getServer();
+        if (server == null) return;
+        var entry = server.getAdvancements().get(
+                ResourceLocation.fromNamespaceAndPath("wikiera", "handbook/" + name));
+        if (entry != null && entry.value().criteria().containsKey("used")) {
+            player.getAdvancements().award(entry, "used");
+        }
     }
 
     public static boolean hasReceivedHandbook(Player player) {

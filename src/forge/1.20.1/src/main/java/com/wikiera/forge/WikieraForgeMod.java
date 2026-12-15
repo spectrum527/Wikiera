@@ -5,6 +5,8 @@ import com.wikiera.mc.WikiConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -49,6 +51,8 @@ public final class WikieraForgeMod {
                                     ItemStack stack = player.getItemInHand(hand);
                                     if (level.isClientSide()) {
                                         WikiClientRuntime.get().openWiki(null);
+                                    } else if (player instanceof ServerPlayer serverPlayer) {
+                                        awardHandbook(serverPlayer, "read");
                                     }
                                     return InteractionResultHolder.sidedSuccess(
                                             stack, level.isClientSide());
@@ -65,6 +69,8 @@ public final class WikieraForgeMod {
                                                             .getBlock();
                                             WikiClientRuntime.get()
                                                     .openForBlockOrNotify(player, block);
+                                        } else if (player instanceof ServerPlayer serverPlayer) {
+                                            awardHandbook(serverPlayer, "inspect");
                                         }
                                         return InteractionResult.sidedSuccess(
                                                 context.getLevel().isClientSide());
@@ -83,6 +89,17 @@ public final class WikieraForgeMod {
                                     .displayItems(
                                             (params, output) -> output.accept(ERA_HANDBOOK.get()))
                                     .build());
+
+    /** Look up the current data pack entry so a reload or a disabled advancement is safe. */
+    private static void awardHandbook(ServerPlayer player, String name) {
+        var server = player.getServer();
+        if (server == null) return;
+        var entry = server.getAdvancements().getAdvancement(
+                new ResourceLocation("wikiera", "handbook/" + name));
+        if (entry != null && entry.getCriteria().containsKey("used")) {
+            player.getAdvancements().award(entry, "used");
+        }
+    }
 
     public WikieraForgeMod(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();

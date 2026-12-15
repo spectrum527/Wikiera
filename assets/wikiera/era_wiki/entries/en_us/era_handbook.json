@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;wikiera:era_handbook> is Wikiera's handheld encyclopedia item. Every player receives one copy automatically on first login to a world (tracked via the persistent player tag wikiera_handbook_given and dropped at the player's feet if the inventory is full). Extra copies craft shapelessly from 1 Book and 1 Iron Ingot."
+          "text": "The §<item;wikiera:era_handbook> is Wikiera's handheld encyclopedia item. Every player receives one copy automatically the first time they enter a world (once per player; it drops at your feet if your inventory is full). Extra copies craft shapelessly from 1 Book and 1 Iron Ingot."
         },
         {
           "type": "table",
@@ -62,14 +62,14 @@
     },
     {
       "id": "usage",
-      "title": "Handheld controls and world block lookup",
+      "title": "Handheld controls and block lookup",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "Holding the Era Handbook and right-clicking without sneaking opens the encyclopedia at your previous reading position.",
-            "Sneak-right-clicking a placed machine, generator, cable, or pipe resolves that block's ID against loaded item_bindings tables and opens its dedicated entry, or displays a brief action-bar notice if no entry exists.",
-            "Pressing §<key;key.wikiera.open_wiki> opens the handbook even when the item is stored away, and pressing it while hovering a slot in any container screen jumps straight to that item's entry."
+            "Hold the Era Handbook and right-click without sneaking to open the encyclopedia at your last reading position.",
+            "Sneak-right-click a placed machine, generator, cable, or pipe to open its dedicated entry. If a block has no entry, a brief notice appears on the action bar.",
+            "Press §<key;key.wikiera.open_wiki> to open the handbook even when it is stored away. Pressing the same key while hovering an item slot in any container opens that item's entry directly."
           ]
         }
       ]

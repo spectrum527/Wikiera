@@ -7,6 +7,7 @@ import com.wikiera.core.loader.WikiResource;
 import com.wikiera.core.model.WikiAnchor;
 import com.wikiera.core.model.WikiEntry;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -115,5 +116,37 @@ class NavigationAndBookmarkTest {
         assertEquals("发电概述", zhEntry.findSection(savedAnchor.sectionId()).orElseThrow().title());
         assertEquals("Generators Guide", enEntry.title());
         assertEquals("Power Overview", enEntry.findSection(savedAnchor.sectionId()).orElseThrow().title());
+    }
+
+    @Test
+    void malformedBookmarksAreRecoveredAndBackedUpBeforeFirstWrite(@TempDir Path root) throws IOException {
+        assertEquals(0, BookmarkStore.fromJson("{").size());
+        assertEquals(0, BookmarkStore.fromJson("""
+                {"bookmarks":{}}
+                """).size());
+        String damaged = """
+                {"bookmarks":[
+                {"anchor":"mhera:generator","created_at":"yesterday","color":[]},
+                {"anchor":null},null,
+                {"anchor":"cpera:cluster","created_at":421,"name":"cluster"}
+                ]}
+                """;
+        var file = root.resolve("saved.json");
+        Files.writeString(file, damaged);
+        var recovered = BookmarkStore.loadFromFile(file);
+        assertEquals(2, recovered.size());
+        var first = recovered.listForNamespace("mhera").get(0);
+        assertEquals(0, first.createdAt());
+        assertEquals(Bookmark.DEFAULT_COLOR, first.color());
+        assertEquals(421, recovered.listForNamespace("cpera").get(0).createdAt());
+        assertEquals(damaged, Files.readString(file));
+        recovered.saveToFile(file);
+        recovered.saveToFile(file);
+        assertEquals(2, BookmarkStore.loadFromFile(file).size());
+        try (var files = Files.list(root)) {
+            var backups = files.filter(path -> path.toString().endsWith(".bak")).toList();
+            assertEquals(1, backups.size());
+            assertEquals(damaged, Files.readString(backups.get(0)));
+        }
     }
 }

@@ -3,7 +3,7 @@
   "category": "guide",
   "order": 30,
   "title": "Search, bookmarks, and navigation",
-  "summary": "Cross-mod full-text search, logical anchor bookmarks, and back and forward reading history.",
+  "summary": "Cross-mod full-text search, persistent bookmarks, and back and forward reading history.",
   "icon": "minecraft:compass",
   "tags": [
     "wikiera",
@@ -21,21 +21,21 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The top search bar queries every loaded book at once across entry titles, section headings, summaries, body text, tags, and bound item IDs."
+          "text": "The top search bar searches every loaded book at once across entry titles, section headings, summaries, body text, tags, and bound item IDs."
         },
         {
           "type": "bullets",
           "items": [
             "Accepts English terms, Chinese terms, and registry IDs such as FE, solar, drone, or cpera:cabinet.",
-            "Ranks title matches first, followed by tag and item ID matches, then section headings and body text, jumping straight to the matched section when a hit comes from body text.",
-            "Click the clear button on the right side of the search box to reset the query and restore the category tree."
+            "Results rank title matches first, followed by tag and item ID matches, then section headings and body text. Clicking a body-text hit jumps straight to the matched section.",
+            "Click the clear button on the right side of the search box to reset the query and return to the category tree."
           ]
         }
       ]
     },
     {
       "id": "bookmarks",
-      "title": "Logical anchor bookmarks",
+      "title": "Bookmarks",
       "blocks": [
         {
           "type": "paragraph",
@@ -45,7 +45,7 @@
           "type": "callout",
           "style": "tip",
           "title": "Persistent across languages and window sizes",
-          "text": "Wikiera stores bookmarks as logical anchors (namespace:entry#section) inside config/wikiera/bookmarks.json. Resizing the client window or switching between English and Chinese keeps each bookmark pointed at the same section."
+          "text": "Wikiera saves bookmarks by section identifier (namespace:entry#section) in config/wikiera/bookmarks.json. Resizing the game window or switching between English and Chinese keeps every bookmark pointed at the same section."
         }
       ]
     },
@@ -57,7 +57,7 @@
           "type": "bullets",
           "items": [
             "Back and Forward buttons record both the visited entry and your vertical scroll offset when clicking through recipe chains.",
-            "The Home button returns to the active book's configured landing_entry.",
+            "The Home button returns to the active book's home entry.",
             "The sidebar toggle hides the left navigation tree to give wide specification tables and code blocks extra horizontal space."
           ]
         }
