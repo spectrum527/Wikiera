@@ -6,7 +6,7 @@
 
 > `main` tracks 4.x. See `Legacy` for 3.9.9.
 
-An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `4.0.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
+An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `4.1.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
 
 ## Gallery
 
