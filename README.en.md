@@ -1,12 +1,12 @@
-<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Wikiera / 百科纪元 (<code>wikiera</code>)</h1>
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Wikiera (百科纪元)</h1>
 
 <p><a href="README.md">简体中文</a> | <strong>English</strong></p>
 
-![Wikiera Cover](assets/brand/cover.jpg)
+![Wikiera project cover](assets/brand/cover.jpg)
 
-> `main` tracks 4.x. See `Legacy` for 3.9.9.
+> `main` tracks 4.x, and `Legacy` retains 3.9.9.
 
-An independent, data-driven in-game interactive encyclopedia and engineering handbook engine for the **Era** mod ecosystem (version `4.1.0`), with zero-Java-dependency auto-discovery for external mods and resource packs.
+Wikiera (`wikiera`) is the in-game interactive encyclopedia and engineering handbook mod for the Era tech mod ecosystem (version `4.1.0`). External mods and resource packs can also integrate documentation through its JSON directory format or optional Java SPI.
 
 ## Gallery
 
@@ -25,35 +25,28 @@ Click an image to view it at full size.
   </tr>
 </table>
 
-## Core Features
+## Core features
 
-- **Unified Cross-Mod Wiki Protocol**: Automatically discovers and merges documentation from any installed mod or resource pack via `assets/<modid>/era_wiki/` (with `F3+T` hot reload), supporting `required_mod` visibility filtering and `zh_cn → en_us` language fallback.
-- **11 Structured Content Block Types**: `heading`, `paragraph`, `bullets`, `callout`, `table`, `item_showcase`, `recipe`, `machine_recipe`, `code`, `image`, and `divider`.
-- **Inline Rich Text & Interactive Links**: Supports `§<link;ns:entry#section;label>` logical anchor links, `§<key;key.bind>` dynamic keybind badges, `§<item;ns:id>` inline item references, and vanilla `§` formatting codes.
-- **Stable Logical Anchors & Unlimited Bookmarks**: All hyperlinks, dual-stack browsing history (Back / Forward with scroll-position restoration), persistent bookmarks, and reverse item lookup bindings use language-independent logical anchors (`namespace:entry#section`).
-- **Convenient In-Game Access**:
-  - **Item**: Era Handbook (`wikiera:era_handbook`), granted automatically on first world join and craftable shapelessly from a Book + Iron Ingot.
-  - **Hotkey**: Default `H` (`key.wikiera.open_wiki`), also works while hovering items in container GUIs.
-  - **World Block Lookup**: Sneak + Right-click a world block to query the global `item_bindings` index and jump straight to its wiki entry.
-- **Optional Java SPI Extension**: Discovers `com.wikiera.core.api.EraWikiProvider` (dynamic books/entries) and `com.wikiera.core.api.EraRecipeProvider` (dynamic machine recipes and Uses queries) via `java.util.ServiceLoader`.
+- Cross-mod discovery: Scans and merges documentation from installed mods and resource packs under `assets/<modid>/era_wiki/` (including `F3+T` reload support), with `required_mod` visibility filtering and `zh_cn` to `en_us` language fallback.
+- 11 structured block types: Supports `heading`, `paragraph`, `bullets`, `callout`, `table`, `item_showcase`, `recipe`, `machine_recipe`, `code`, `image`, and `divider`.
+- Inline rich text and interactive links: Supports `§<link;ns:entry#section;label>` anchor links, `§<key;key.bind>` dynamic keybind badges, `§<item;ns:id>` inline item icons, and vanilla `§` formatting codes.
+- Stable logical anchors and bookmarks: Hyperlinks, back and forward browsing history with scroll restoration, persistent bookmarks, and reverse item bindings all target language-independent logical anchors (`namespace:entry#section`).
+- In-game access: Grants the Era Handbook (`wikiera:era_handbook`, also craftable shapelessly from a Book and an Iron Ingot) on first world join, opens via hotkey `H` (including while hovering items in container screens), and jumps to matching block entries on sneak-right-click.
+- Optional Java SPI: Discovers `com.wikiera.core.api.EraWikiProvider` (dynamic books and entries) and `com.wikiera.core.api.EraRecipeProvider` (dynamic machine recipes and item usage queries) via `java.util.ServiceLoader`.
 
-## Advancements
+## Supported platforms and versions
 
-The Wikiera tab has three advancements. Obtain an Era Handbook, use it while looking into the air for “Page One”, then sneak and use it on a block for “What’s This?”. The keyboard shortcut opens the client interface without using the book.
+All five targets are maintained in one Gradle `9.2.1` + ModDevGradle `2.0.148` multi-module workspace.
 
-## Supported Platforms & Versions
-
-All five targets are maintained in a single Gradle `9.2.1` + ModDevGradle `2.0.148` multi-module workspace:
-
-| Target Platform | Loader Version | Java Version | Gradle Subproject |
-|---|---|---|---|
+| Target platform | Loader version | Java version | Gradle subproject |
+| --- | --- | --- | --- |
 | Minecraft 1.19.2 | Forge `43.5.0` | Java 17 | `:forge:1.19.2` |
 | Minecraft 1.20.1 | Forge `47.4.28` | Java 17 | `:forge:1.20.1` |
 | Minecraft 1.21.1 | NeoForge `21.1.265` | Java 21 | `:neoforge:1.21.1` |
 | Minecraft 26.1.2 | NeoForge `26.1.2.128` | Java 25 | `:neoforge:26.1.2` |
 | Minecraft 26.2 | NeoForge `26.2.0.95` | Java 25 | `:neoforge:26.2` |
 
-## Project Structure
+## Project structure
 
 ```text
 Wikiera/
@@ -61,35 +54,35 @@ Wikiera/
 │   └── src/main/java/com/wikiera/core/
 │       ├── api/            # EraWikiProvider, EraRecipeProvider (Java SPI)
 │       ├── loader/         # WikiRepository, WikiJsonLoader, WikiSearchIndex, CategoryNode
-│       ├── model/          # WikiAnchor, WikiBook, WikiCategory, WikiEntry, WikiSection, WikiBlock (11 types)
-│       ├── nav/            # NavigationHistory (dual-stack), BookmarkStore (JSON persistence)
+│       ├── model/          # WikiAnchor, WikiBook, WikiCategory, WikiEntry, WikiSection, WikiBlock
+│       ├── nav/            # NavigationHistory, BookmarkStore
 │       └── text/           # RichTextParser, RichTextSegment, TextStyle
-├── src/minecraft/shared/   # Java 17 shared Minecraft client & UI rendering layer
-├── src/forge/              # Forge 1.19.2 / 1.20.1 thin adapters
-├── src/neoforge/           # NeoForge 1.21.1 / 26.1.2 / 26.2 adapters
+├── src/minecraft/shared/   # Java 17 shared Minecraft client rendering and UI interaction layer
+├── src/forge/              # Forge 1.19.2 / 1.20.1 platform adapters
+├── src/neoforge/           # NeoForge 1.21.1 / 26.1.2 / 26.2 platform adapters
 └── docs/
-    └── ADDON_INTEGRATION.md # External mod integration guide (JSON protocol + Java SPI)
+    └── ADDON_INTEGRATION.md # External mod and resource pack integration guide (JSON + Java SPI)
 ```
 
-## Build & Test
+## Build and test
 
 ```bash
-# Run pure-Java core unit tests and zero-platform-import gate
+# Run pure-Java core unit tests and zero-platform-import checks
 ./gradlew :common:check
 
 # Run core unit tests only
 ./gradlew :common:test
 
-# Build all five targets and produce the Forge 1.19.2 / 1.20.1 SRG reobfuscated JARs
+# Build all five targets (including reobfuscated Forge 1.19.2 and 1.20.1 JARs)
 ./gradlew build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 ```
 
-## External Mod Integration
+## External mod integration
 
-See [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md) to integrate your mod's documentation into Wikiera in minutes using either pure JSON resource packs (`assets/<modid>/era_wiki/`) or Java SPI (`com.wikiera.core.api.EraWikiProvider` / `com.wikiera.core.api.EraRecipeProvider`).
+External mods and modpacks can add handbook entries through JSON resource packs (`assets/<modid>/era_wiki/`) or Java SPI (`com.wikiera.core.api.EraWikiProvider` / `EraRecipeProvider`). Schema definitions and examples are documented in [docs/ADDON_INTEGRATION.md](docs/ADDON_INTEGRATION.md).
 
-## License
+## License and notice
 
-- **Source Code**: [LGPL-3.0-only](LICENSE) (companion GPL-3.0 text in [COPYING](COPYING)).
-- **Original Game Assets**: [CC BY-SA 4.0](LICENSE-ASSETS).
-- See [NOTICE.md](NOTICE.md) for copyright and third-party dependency notices. All Era Ecosystem repositories (hosted across `spectrum527`, `Alexme9125`, and `MongolslingoNavy` on GitHub) are authored and maintained by the same maintainer team (Alex9125 / Era Ecosystem).
+- Source code is licensed under [LGPL-3.0-only](LICENSE) (companion GPL-3.0 text in [COPYING](COPYING)).
+- Original procedural and hand-drawn game artwork is licensed under [CC BY-SA 4.0](LICENSE-ASSETS).
+- Copyright and third-party dependency notices are in [NOTICE.md](NOTICE.md). All Era ecosystem repositories across the `spectrum527`, `Alexme9125`, and `MongolslingoNavy` GitHub accounts are developed and maintained by the same team (Alex9125 / Era Ecosystem).
